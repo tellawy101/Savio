@@ -158,17 +158,27 @@ window.renderCategories = function() {
         notifyFormFieldChanged();
     }
     
-    function addLongPress(el, category) {
+        function addLongPress(el, category) {
         let timer;
+        let fired = false;
         el.addEventListener("touchstart", function() {
+            fired = false;
             timer = setTimeout(function() {
+                fired = true;
+                if (typeof hapticTap === "function") hapticTap();
                 selectedCategory = category;
                 const addSubBtn = document.getElementById("addSubCategoryBtn");
                 if (addSubBtn) addSubBtn.style.display = isSubCategory(category) ? "none" : "";
                 if (categoryMenu) categoryMenu.classList.add("show");
-            }, 700);
+            }, 250);
         });
-        el.addEventListener("touchend", function() { clearTimeout(timer); });
+        el.addEventListener("touchend", function(e) {
+            clearTimeout(timer);
+            if (fired) {
+                e.preventDefault();
+                fired = false;
+            }
+        });
         el.addEventListener("touchmove", function() { clearTimeout(timer); });
     }
     
@@ -178,10 +188,10 @@ window.renderCategories = function() {
         panel.className = "category-sub-panel";
         panel.style.setProperty("--c", getCategoryColor(main));
         
-        const chips = [{ cat: main, label: t("stats_sub_general") }].concat(
+const chips = [{ cat: main, label: main.name }].concat(
             entry.subs.map(function(s) { return { cat: s, label: s.name }; })
         );
-        chips.forEach(function(c) {
+chips.forEach(function(c, idx) {
             const chip = document.createElement("div");
             chip.className = "category-sub-chip";
             chip.innerHTML = `<i data-lucide="${escapeHTML(c.cat.icon)}"></i><span>${escapeHTML(c.label)}</span>`;
