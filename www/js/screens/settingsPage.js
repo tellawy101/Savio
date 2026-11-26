@@ -10,12 +10,11 @@ function initSettingsPage() {
     // تحديث رقم الإصدار في كل الأماكن من مصدر واحد (APP_VERSION)
     function setupVersionTexts() {
     const aboutVersionText = document.getElementById("aboutVersionText");
-    if (aboutVersionText) aboutVersionText.textContent = "Version " + APP_VERSION;
-    
-    const appVersionText = document.getElementById("appVersionText");
-    if (appVersionText) appVersionText.textContent = "Version " + APP_VERSION;
-}
+if (aboutVersionText) aboutVersionText.textContent = t("version_label") + " " + APP_VERSION;
 
+const appVersionText = document.getElementById("appVersionText");
+if (appVersionText) appVersionText.textContent = t("version_label") + " " + APP_VERSION;
+}
 setupVersionTexts();
         // عدد معاملات المستخدم (التحويل بيتحسب مرة واحدة)
     function setupTransactionCount() {
