@@ -52,7 +52,12 @@ function applyLanguage() {
         el.setAttribute("aria-label", t(key));
 });
 
-if (typeof setupVersionTexts === "function") setupVersionTexts();
+if (typeof APP_VERSION !== "undefined") {
+        const v1 = document.getElementById("aboutVersionText");
+        if (v1) v1.textContent = t("version_label") + " " + APP_VERSION;
+        const v2 = document.getElementById("appVersionText");
+        if (v2) v2.textContent = t("version_label") + " " + APP_VERSION;
+    }
 
 }
 
