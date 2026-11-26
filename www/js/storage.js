@@ -15,6 +15,7 @@ let storageWriteFailures = 0;
 function safeSetItem(key, value) {
     try {
         localStorage.setItem(key, value);
+        if (typeof scheduleAutoBackup === "function") scheduleAutoBackup();
         return true;
     } catch (error) {
         storageWriteFailures++;

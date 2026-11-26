@@ -35,31 +35,42 @@ function buildBackupPayload() {
     };
 }
 
-async function saveAutoBackup() {
-
+async function saveAutoBackup(silent) {
+    
     if (!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SaveToDownloads)) {
         return false;
     }
-
+    
     const now = new Date();
-    const fileName = "savio-auto-backup-" + now.toISOString().slice(0, 10) + ".json";
-
+    const fileName = "savio-auto-backup-" + now.toISOString().replace(/[:.]/g, "-") + ".json";
+    
     try {
         await window.Capacitor.Plugins.SaveToDownloads.save({
             fileName: fileName,
-            content: JSON.stringify(buildBackupPayload(), null, 2)
+            content: JSON.stringify(buildBackupPayload(), null, 2),
+            keep: 3
         });
-
+        
         localStorage.setItem(AUTO_BACKUP_LAST_KEY, now.toISOString());
-
-        showToast(t("autobackup_done_toast"), "success");
-
+        
+        if (!silent) showToast(t("autobackup_done_toast"), "success");
+        
         return true;
-
+        
     } catch (err) {
         console.warn("Auto backup error:", err);
         return false;
     }
+}
+
+let autoBackupTimer = null;
+
+function scheduleAutoBackup() {
+    if (!isAutoBackupEnabled()) return;
+    clearTimeout(autoBackupTimer);
+    autoBackupTimer = setTimeout(function() {
+        saveAutoBackup(true);
+    }, 5000);
 }
 
 function isAutoBackupDue() {

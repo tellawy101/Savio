@@ -80,7 +80,10 @@ public class SaveToDownloadsPlugin extends Plugin {
             } else {
                 saveLegacy(fileName, data);
             }
-
+Integer keep = call.getInt("keep");
+            if (keep != null && keep > 0) {
+                cleanupOldBackups("savio-auto-backup-", keep);
+            }
             JSObject ret = new JSObject();
             ret.put("saved", true);
             call.resolve(ret);
@@ -133,7 +136,48 @@ public class SaveToDownloadsPlugin extends Plugin {
             fos.write(data);
         }
     }
-
+private void cleanupOldBackups(String prefix, int keep) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = getContext().getContentResolver();
+                String[] projection = { MediaStore.Downloads._ID };
+                try (android.database.Cursor c = resolver.query(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        projection,
+                        MediaStore.Downloads.DISPLAY_NAME + " LIKE ?",
+                        new String[] { prefix + "%" },
+                        MediaStore.Downloads.DATE_ADDED + " DESC, " + MediaStore.Downloads._ID + " DESC")) {
+                    int i = 0;
+                    while (c != null && c.moveToNext()) {
+                        i++;
+                        if (i > keep) {
+                            Uri u = android.content.ContentUris.withAppendedId(
+                                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+                            resolver.delete(u, null, null);
+                        }
+                    }
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File[] files = dir.listFiles();
+                if (files == null) return;
+                java.util.List<File> list = new java.util.ArrayList<>();
+                for (File f : files) {
+                    if (f.getName().startsWith(prefix)) list.add(f);
+                }
+                java.util.Collections.sort(list, new java.util.Comparator<File>() {
+                    public int compare(File a, File b) {
+                        return Long.compare(b.lastModified(), a.lastModified());
+                    }
+                });
+                for (int i = keep; i < list.size(); i++) {
+                    list.get(i).delete();
+                }
+            }
+        } catch (Exception e) {
+            // الحذف مش مهم لدرجة يفشل الحفظ
+        }
+    }
     // بيشيل أي مسار (../ أو /) ويسيب اسم الملف بس
     private String sanitizeFileName(String name) {
         if (name == null) return "";
