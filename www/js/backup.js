@@ -15,6 +15,7 @@ const BACKUP_KEYS = [
     DEBTS_KEY,
     GOALS_KEY,
     RECURRING_KEY,
+    GAMAYA_KEY,
     BUDGET_KEY,
     CATEGORY_BUDGETS_KEY,
     THEME_KEY,
@@ -39,7 +40,7 @@ function validateBackupData(data) {
     }
 
     // مفاتيح لازم تكون array، وعناصرها object (ماعدا الفئات والأيقونات)
-    const objectArrayKeys = [STORAGE_KEY, ACCOUNTS_KEY, DEBTS_KEY, GOALS_KEY, RECURRING_KEY];
+    const objectArrayKeys = [STORAGE_KEY, ACCOUNTS_KEY, DEBTS_KEY, GOALS_KEY, RECURRING_KEY, GAMAYA_KEY];
     const plainArrayKeys = [CATEGORIES_KEY, CUSTOM_CATEGORY_ICONS_KEY];
 
     for (const key of objectArrayKeys.concat(plainArrayKeys)) {
@@ -84,6 +85,9 @@ function validateBackupData(data) {
                 // المعاملة المتكررة: المبلغ لازم يكون رقم
                 if (key === RECURRING_KEY && !Number.isFinite(Number(item.amount))) {
                     return "invalid amount in recurring";
+                }
+                                if (key === GAMAYA_KEY && (!Number.isFinite(Number(item.monthly)) || !Number.isFinite(Number(item.months)))) {
+                    return "invalid data in gamaya";
                 }
                 // الدين: المبلغ والمدفوع والدفعات لازم تكون أرقام
                 if (key === DEBTS_KEY) {

@@ -1,0 +1,63 @@
+/* ==============================
+   Gamaya (جمعياتي)
+============================== */
+.gamaya-select {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    background: var(--surface-alt);
+    font-size: var(--fs-body);
+    font-family: inherit;
+    color: var(--text);
+}
+body.dark .gamaya-select { border-color: #3d3d3d; }
+
+.gamaya-card {
+    animation: gamayaIn .35s ease both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes gamayaIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gamaya-card { animation: none; }
+}
+
+.gamaya-rows { margin-top: 12px; }
+.gamaya-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: var(--fs-secondary);
+    border-top: 1px solid var(--c-line);
+}
+.gamaya-row span:first-child { color: var(--text-muted); }
+.gamaya-row span:last-child { font-weight: 700; text-align: end; }
+
+.gamaya-icon-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--c-line);
+}
+.gamaya-icon-btn svg { width: 18px; height: 18px; }
+.gamaya-pay-btn:disabled { opacity: .5; }
+
+.gamaya-actions-2 { margin-top: 8px; }
+.gamaya-receive-btn {
+    flex: 1;
+    height: 40px;
+    padding: 0;
+    color: var(--goal-btn-text);
+    background: var(--goal-btn-bg);
+}
+.gamaya-receive-btn svg { width: 18px; height: 18px; }

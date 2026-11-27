@@ -212,6 +212,8 @@ setupPicker({
             navigateTo("budgets");
         };
     }
+        const gamayaBtn = document.getElementById("gamayaBtn");
+    if (gamayaBtn) gamayaBtn.onclick = function() { navigateTo("gamaya"); };
         const categoriesBtn = document.getElementById("categoriesBtn");
     if (categoriesBtn) categoriesBtn.onclick = function () { navigateTo("categories"); };
 }

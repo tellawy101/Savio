@@ -58,7 +58,10 @@ function createTransactionElement(expense, options = {}) {
                 const arrow = isAr ? "\u2B05\uFE0E" : "\u27A1\uFE0E";
         subtitle = `${wrap(getTxAccountName(expense))} ${arrow} ${wrap(getAccountNameById(expense.transferToId, expense.transferTo))}`;
     }
-
+    if (expense.isGamaya) {
+        title = t("gamaya_tx_title");
+        subtitle = getTxAccountName(expense) + " · " + t(expense.gamayaKind === "payout" ? "gamaya_kind_payout" : "gamaya_kind_installment");
+    }
     li.innerHTML = `
        <div class="swipe-action swipe-delete" title="Delete">
             <i data-lucide="trash-2"></i>

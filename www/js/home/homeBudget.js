@@ -53,7 +53,7 @@ budgetValue.textContent = t("budget");
     const totalExpenses = loadTransactions()
         .filter(transaction => {
             if (transaction.type !== "expense") return false;
-            if (transaction.isTransfer) return false;
+            if (transaction.isTransfer || transaction.isGamaya) return false;
             if (!transaction.date) return false;
             const parts = transaction.date.split("-");
             if (parts.length !== 3) return false;

@@ -24,7 +24,7 @@ function getPeriodTotalsFor(transactions, from, to) {
     let income = 0, expense = 0;
     if (!from || !to) return { income, expense };
     transactions.forEach(function (tr) {
-        if (!tr.date || tr.isTransfer) return;
+        if (!tr.date || tr.isTransfer || tr.isGamaya) return;
         const d = tr.date.slice(0, 10);
         if (d < from || d > to) return;
         if (tr.type === "income") income += Number(tr.amount) || 0;

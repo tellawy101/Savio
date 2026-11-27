@@ -88,7 +88,7 @@ function buildTransactionsPdfElement(rows, totals) {
             let totalIncome = 0;
             let totalExpense = 0;
             rows.forEach(function(tx) {
-                if (tx.isTransfer) return;
+                if (tx.isTransfer || tx.isGamaya) return;
                 const amount = Number(tx.amount) || 0;
                 if (tx.type === "income") totalIncome += amount;
                 else if (tx.type === "expense") totalExpense += amount;

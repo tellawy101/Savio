@@ -105,8 +105,8 @@ function initHomePage() {
             if (categoryValue && getTxCategoryId(expense) !== categoryValue) return;
             const typeValue = typeFilter ? typeFilter.value : "";
             if (typeValue === "transfer" && !expense.isTransfer) return;
-            if (typeValue === "income" && (expense.isTransfer || expense.type !== "income")) return;
-            if (typeValue === "expense" && (expense.isTransfer || expense.type !== "expense")) return;
+            if (typeValue === "income" && (expense.isTransfer || expense.isGamaya || expense.type !== "income")) return;
+            if (typeValue === "expense" && (expense.isTransfer || expense.isGamaya || expense.type !== "expense")) return;
             const searchableText = [expense.description, getTxCategoryName(expense), getTxAccountName(expense)]
                 .filter(Boolean)
                 .join(" ")
@@ -131,6 +131,7 @@ function initHomePage() {
 
             deleteBtn.addEventListener("click", async (e) => {
                 e.stopPropagation();
+                if (expense.isGamaya) { showToast(t("gamaya_tx_locked")); return; }
                 const confirmed = await customConfirm(t("delete_confirm"), { danger: true });
                 if (!confirmed) return;
 
@@ -171,6 +172,7 @@ function initHomePage() {
 
             editBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
+                if (expense.isGamaya) { showToast(t("gamaya_tx_locked")); return; }
                 if (expense.isTransfer) {
                     window.pendingAddTransactionTab = "transfer";
                     window.pendingEditTransactionId = expense.transferId;

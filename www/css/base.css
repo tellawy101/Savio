@@ -294,6 +294,7 @@ button:hover {
 #addAccountModal .modal-content::before,
 #addCategoryModal .modal-content::before,
 #goalModal .modal-content::before,
+#gamayaModal .modal-content::before,
 #catBudgetModal .modal-content::before,
 #recurringModal .modal-content::before,
 :is(#debtModal, #editDebtModal) .modal-content::before,

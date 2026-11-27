@@ -8,7 +8,7 @@
         transactions.forEach(function (tr) {
             if (getTxAccountId(tr) !== accountKey) return;
             // التحويلات مش دخل ولا مصروف حقيقي، فمش بتتعد هنا
-            if (tr.isTransfer) return;
+            if (tr.isTransfer || tr.isGamaya) return;
             if (from && to) {
     const d = (tr.date || "").slice(0, 10);
     if (d < from || d > to) return;
@@ -29,7 +29,7 @@
         }
         const sums = keys.map(function () { return 0; });
         transactions.forEach(function (tr) {
-if (getTxAccountId(tr) !== accountKey || tr.type !== type || !tr.date || tr.isTransfer) return;
+if (getTxAccountId(tr) !== accountKey || tr.type !== type || !tr.date || tr.isTransfer || tr.isGamaya) return;
             const idx = keys.indexOf(tr.date.slice(0, 7));
             if (idx !== -1) sums[idx] += Number(tr.amount) || 0;
         });

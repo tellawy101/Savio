@@ -30,7 +30,7 @@ function initBudgetsPage() {
         const spent = {};
         
         loadTransactions().forEach(function(tx) {
-                    if (tx.type !== "expense" || tx.isTransfer === true) return;
+                    if (tx.type !== "expense" || tx.isTransfer === true || tx.isGamaya === true) return;
                     if (!tx.date) return;
                     if (!isDateInCurrentMonth(tx.date)) return;
 

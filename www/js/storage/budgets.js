@@ -48,7 +48,7 @@ function getBudgetAlertType(categoryId, amount, date) {
     
     let after = 0;
     loadTransactions().forEach(function(tx) {
-        if (tx.type !== "expense" || tx.isTransfer === true) return;
+        if (tx.type !== "expense" || tx.isTransfer === true || tx.isGamaya === true) return;
         if (getTxCategoryId(tx) !== categoryId || !tx.date) return;
         
         if (isDateInCurrentMonth(tx.date)) {

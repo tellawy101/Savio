@@ -14,7 +14,7 @@ function preloadAllPages() {
         index++;
         
         if (!templateCache[pageName]) {
-            fetch(ROUTES[pageName].template)
+            fetch(ROUTES[pageName].template + "?v=" + Date.now())
                 .then(function(res) {
                     if (!res.ok) throw new Error("HTTP " + res.status);
                     return res.text();

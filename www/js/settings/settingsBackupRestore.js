@@ -113,7 +113,17 @@ function mergeGoals(data, writes) {
 
     writes[GOALS_KEY] = merged;
 }
-
+function mergeGamaya(data, writes) {
+    if (!data[GAMAYA_KEY]) return;
+    const merged = readCurrentArray(GAMAYA_KEY);
+    const ids = new Set(merged.map(function (x) { return x.id; }));
+    JSON.parse(data[GAMAYA_KEY]).forEach(function (x) {
+        if (x.id && ids.has(x.id)) return;
+        if (!x.id) x.id = "gm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        merged.push(x);
+    });
+    writes[GAMAYA_KEY] = merged;
+}
 // المعاملات: بنضيف الجديد بس، وبنشيل أي ربط بحساب أو فئة مش موجودة
 function mergeTransactions(data, writes) {
     if (!data.transactions) return;
@@ -239,6 +249,7 @@ function mergeBackupData(data) {
         // الترتيب مهم: المعاملات بتعتمد على الفئات اللي اتجهزت قبلها
         mergeCategories(data, writes);
         mergeGoals(data, writes);
+        mergeGamaya(data, writes);
         mergeTransactions(data, writes);
         mergeDebts(data, writes);
         mergeAccounts(data, writes);
