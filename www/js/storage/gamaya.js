@@ -85,3 +85,43 @@ function removeAllGamayaTransactions(gamayaId) {
     if (rest.length === txs.length) return true;
     return saveTransactions(rest);
 }
+// حالة الجمعية: done (مكتملة) | late (متأخرة) | active (نشطة)
+function gamayaStatus(g) {
+    const months = Number(g.months) || 0;
+    const paid = Number(g.paid) || 0;
+    if (months > 0 && paid >= months) return "done";
+    const now = new Date();
+    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    return gamayaMonthDate(g, paid) < thisMonth ? "late" : "active";
+}
+
+// ملخص كل الجمعيات للوحة أعلى الصفحة
+function gamayaTotals() {
+    const sum = { active: 0, remaining: 0, paid: 0, received: 0, nextInstallment: null, nextPayout: null };
+    getGamayat().forEach(function (g) {
+        const months = Number(g.months) || 0;
+        const monthly = Number(g.monthly) || 0;
+        const paid = Math.min(months, Number(g.paid) || 0);
+
+        if (gamayaStatus(g) !== "done") {
+            sum.active++;
+            const due = gamayaMonthDate(g, paid);
+            if (!sum.nextInstallment || due < sum.nextInstallment.date) {
+                sum.nextInstallment = { date: due, amount: monthly };
+            }
+        }
+
+        sum.remaining += (months - paid) * monthly;
+        sum.paid += paid * monthly;
+
+        if (g.received) {
+            sum.received += gamayaPayoutAmount(g);
+        } else {
+            const when = gamayaMonthDate(g, Number(g.myTurn) - 1);
+            if (!sum.nextPayout || when < sum.nextPayout.date) {
+                sum.nextPayout = { date: when, amount: gamayaPayoutAmount(g) };
+            }
+        }
+    });
+    return sum;
+}
