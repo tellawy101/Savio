@@ -135,3 +135,81 @@ body.dark .gamaya-select { border-color: #3d3d3d; }
 }
 
 .gamaya-row-late span:last-child { color: var(--expense); }
+
+/* ---------- حقول النموذج بعنوان عائم ---------- */
+#gamayaModal .gamaya-float {
+    position: relative;
+    margin: 0 0 14px;
+}
+
+#gamayaModal .gamaya-float input,
+#gamayaModal .gamaya-float select {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    background: transparent;
+    font-size: var(--fs-body);
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color .25s ease;
+}
+
+#gamayaModal .gamaya-float input:focus,
+#gamayaModal .gamaya-float select:focus {
+    outline: none;
+    border-color: var(--brand-text);
+}
+
+body.dark #gamayaModal .gamaya-float input,
+body.dark #gamayaModal .gamaya-float select {
+    border-color: #3E3E3E;
+}
+
+body.dark #gamayaModal .gamaya-float input:focus,
+body.dark #gamayaModal .gamaya-float select:focus {
+    border-color: var(--brand-text);
+}
+
+#gamayaModal .gamaya-float label {
+    position: absolute;
+    inset-inline-start: 12px;
+    top: 50%;
+    margin: 0;
+    padding: 0 6px;
+    transform: translateY(-50%) scale(1);
+    transform-origin: right center;
+    background: white;
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    line-height: 1.2;
+    pointer-events: none;
+    transition:
+        top .25s cubic-bezier(.2, .8, .2, 1),
+        transform .25s cubic-bezier(.2, .8, .2, 1),
+        color .25s ease;
+}
+
+html[dir="ltr"] #gamayaModal .gamaya-float label {
+    transform-origin: left center;
+}
+
+body.dark #gamayaModal .gamaya-float label {
+    background: var(--dk-pop);
+}
+
+#gamayaModal .gamaya-float input:focus + label,
+#gamayaModal .gamaya-float input:not(:placeholder-shown) + label,
+#gamayaModal .gamaya-float-select label {
+    top: 0;
+    transform: translateY(-50%) scale(.78);
+}
+
+#gamayaModal .gamaya-float input:focus + label,
+#gamayaModal .gamaya-float select:focus + label {
+    color: var(--brand-text);
+}
