@@ -35,7 +35,7 @@ function ensureCustomConfirmModal() {
 function updateBottomNavForPage(pageName) {
         const navPlaceholder = document.getElementById("nav-placeholder");
         if (navPlaceholder && typeof renderBottomNav === "function") {
-            if (pageName === "add-transaction") {
+if (pageName === "add-transaction" || pageName === "gamaya-form") {
                 navPlaceholder.innerHTML = "";
             } else {
                 const existingNav = navPlaceholder.querySelector(".bottom-nav");

@@ -4,8 +4,27 @@
 // ==============================
 const GAMAYA_KEY = "savioGamaya";
 
+// الجمعية القديمة كان فيها دور قبض واحد (myTurn / received / receivedDate)
+// دلوقتي كل جمعية فيها payouts: [{ turn, amount, received, receivedDate, txIndex }]
+// الجمعيات القديمة بتتحول لدور واحد تلقائيًا بنفس بياناتها
+function normalizeGamaya(g) {
+    if (Array.isArray(g.payouts)) return g;
+    const months = Number(g.months) || 0;
+    g.payouts = [{
+        turn: Number(g.myTurn) || 1,
+        amount: (Number(g.monthly) || 0) * months,
+        received: !!g.received,
+        receivedDate: g.receivedDate || "",
+        txIndex: 0
+    }];
+    delete g.myTurn;
+    delete g.received;
+    delete g.receivedDate;
+    return g;
+}
+
 function getGamayat() {
-    return safeParse(GAMAYA_KEY, []);
+    return safeParse(GAMAYA_KEY, []).map(normalizeGamaya);
 }
 
 function saveGamayat(items) {
@@ -17,9 +36,25 @@ function gamayaMonthDate(g, offset) {
     return new Date(Number(g.startYear), Number(g.startMonth) - 1 + offset, 1);
 }
 
-// اللي هتقبضه = القسط × عدد الشهور
+// إجمالي اللي هتقبضه = مجموع مبالغ كل الأدوار
 function gamayaPayoutAmount(g) {
-    return (Number(g.monthly) || 0) * (Number(g.months) || 0);
+    return (g.payouts || []).reduce(function (s, p) {
+        return s + (Number(p.amount) || 0);
+    }, 0);
+}
+
+// أقرب دور لسه ما اتقبضش (بالترتيب)
+function gamayaNextPayout(g) {
+    const open = (g.payouts || []).filter(function (p) { return !p.received; });
+    open.sort(function (a, b) { return a.turn - b.turn; });
+    return open[0] || null;
+}
+
+// آخر دور اتقبض (للتراجع)
+function gamayaLastReceivedPayout(g) {
+    const done = (g.payouts || []).filter(function (p) { return p.received; });
+    done.sort(function (a, b) { return b.turn - a.turn; });
+    return done[0] || null;
 }
 
 // ------------------------------
@@ -33,6 +68,7 @@ function getGamayaAccountName(accountId) {
 }
 
 // الحساب بيتحدد وقت الدفع أو الاستلام، مش وقت إنشاء الجمعية
+// index: رقم القسط (للأقساط) أو txIndex بتاع الدور (للقبض)
 function addGamayaTransaction(g, kind, amount, index, accountId) {
     const txs = loadTransactions();
     txs.push({
@@ -55,11 +91,12 @@ function addGamayaTransaction(g, kind, amount, index, accountId) {
     return saveTransactions(txs);
 }
 
+// بتمسح معاملة واحدة بالظبط (نفس النوع ونفس الرقم)
 function removeGamayaTransaction(gamayaId, kind, index) {
     const txs = loadTransactions();
     const i = txs.findIndex(function (tx) {
         return tx.isGamaya && tx.gamayaId === gamayaId && tx.gamayaKind === kind &&
-            (kind === "payout" || tx.gamayaIndex === index);
+            (tx.gamayaIndex || 0) === (index || 0);
     });
     if (i === -1) return true;
     txs.splice(i, 1);
@@ -85,6 +122,7 @@ function removeAllGamayaTransactions(gamayaId) {
     if (rest.length === txs.length) return true;
     return saveTransactions(rest);
 }
+
 // حالة الجمعية: done (مكتملة) | late (متأخرة) | active (نشطة)
 function gamayaStatus(g) {
     const months = Number(g.months) || 0;
@@ -114,12 +152,15 @@ function gamayaTotals() {
         sum.remaining += (months - paid) * monthly;
         sum.paid += paid * monthly;
 
-        if (g.received) {
-            sum.received += gamayaPayoutAmount(g);
-        } else {
-            const when = gamayaMonthDate(g, Number(g.myTurn) - 1);
+        (g.payouts || []).forEach(function (p) {
+            if (p.received) sum.received += Number(p.amount) || 0;
+        });
+
+        const next = gamayaNextPayout(g);
+        if (next) {
+            const when = gamayaMonthDate(g, Number(next.turn) - 1);
             if (!sum.nextPayout || when < sum.nextPayout.date) {
-                sum.nextPayout = { date: when, amount: gamayaPayoutAmount(g) };
+                sum.nextPayout = { date: when, amount: Number(next.amount) || 0 };
             }
         }
     });

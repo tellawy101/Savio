@@ -1,0 +1,44 @@
+<div id="gamayaFormPage">
+    <div class="goals-header">
+        <div class="sub-title-row">
+            <button type="button" class="back-btn" data-back="gamaya">←</button>
+            <div>
+                <h3 id="gamayaFormTitle">New Circle</h3>
+            </div>
+        </div>
+    </div>
+
+    <div style="padding: 8px 20px 120px;">
+
+        <div class="gamaya-float">
+            <input type="text" id="gamayaName" placeholder=" ">
+            <label for="gamayaName" data-i18n="gamaya_name">Name</label>
+        </div>
+
+        <div class="gamaya-float">
+            <input type="tel" id="gamayaMonthly" placeholder=" ">
+            <label for="gamayaMonthly" data-i18n="gamaya_monthly">Monthly installment</label>
+        </div>
+
+        <div class="gamaya-float">
+            <input type="tel" id="gamayaMonths" placeholder=" ">
+            <label for="gamayaMonths" data-i18n="gamaya_months">Number of months</label>
+        </div>
+
+        <div class="gamaya-payouts">
+            <div style="font-size:var(--fs-secondary);font-weight:700;color:var(--text-muted);margin-bottom:10px;" data-i18n="gamaya_payouts_title">Payout turns</div>
+            <div id="gamayaPayouts"></div>
+            <button type="button" id="addGamayaPayoutBtn" class="goal-btn" style="width:100%;height:40px;margin:0 0 14px;gap:6px;">
+                <i data-lucide="plus"></i><span data-i18n="gamaya_add_payout">Add turn</span>
+            </button>
+        </div>
+
+        <div class="gamaya-float gamaya-float-select">
+            <input type="month" id="gamayaStart">
+            <label for="gamayaStart" data-i18n="gamaya_start_month">Start month</label>
+        </div>
+
+        <button id="saveGamayaBtn" class="budget-save-btn" data-i18n="save">Save</button>
+
+    </div>
+</div>

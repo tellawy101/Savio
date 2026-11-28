@@ -2,41 +2,19 @@
 // screens/gamayaPage.js
 // صفحة "جمعياتي"
 // القسط بينقص الرصيد، والاستلام بيزوّده، من غير ما الإحصائيات تتأثر
+// كل جمعية ليها أدوار قبض (payouts): كل دور بشهره ومبلغه وحالة قبضه
 // ==============================================================
 
 function initGamayaPage() {
     const addBtn = document.getElementById("addGamayaBtn");
     const listEl = document.getElementById("gamayaList");
-    const modal = document.getElementById("gamayaModal");
-    const titleEl = document.getElementById("gamayaModalTitle");
-    const nameInput = document.getElementById("gamayaName");
     const pickModal = document.getElementById("gamayaAccountModal");
     const pickTitle = document.getElementById("gamayaPickTitle");
     const pickSel = document.getElementById("gamayaPickAccount");
     const pickConfirm = document.getElementById("confirmGamayaAccountBtn");
     const pickCancel = document.getElementById("cancelGamayaAccountBtn");
-    const monthlyInput = document.getElementById("gamayaMonthly");
-    const monthsInput = document.getElementById("gamayaMonths");
-    const turnInput = document.getElementById("gamayaTurn");
-    const startMonthSel = document.getElementById("gamayaStartMonth");
-    const startYearInput = document.getElementById("gamayaStartYear");
-    const cancelBtn = document.getElementById("cancelGamayaBtn");
-    const saveBtn = document.getElementById("saveGamayaBtn");
 
     const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
-    let editingId = null;
-
-    attachThousandsFormatter(monthlyInput);
-
-    startMonthSel.innerHTML = Array.from({ length: 12 }, function (_, i) {
-        const name = new Date(2000, i, 1).toLocaleDateString(locale, { month: "long" });
-        return `<option value="${i + 1}">${name}</option>`;
-    }).join("");
-
-    function toInt(v) {
-        return parseInt(normalizeDigits(String(v || "")).replace(/[^\d]/g, ""), 10) || 0;
-    }
-
     function monthYearText(g, offset) {
         return gamayaMonthDate(g, offset).toLocaleDateString(locale, { month: "long", year: "numeric" });
     }
@@ -55,11 +33,11 @@ function initGamayaPage() {
                 : "";
         }
 
-                const totals = gamayaTotals();
-        const dateText = function(d) {
+        const totals = gamayaTotals();
+        const dateText = function (d) {
             return d.toLocaleDateString(locale, { month: "long", year: "numeric" });
         };
-        
+
         if (summaryEl) {
             summaryEl.innerHTML = items.length ? `
             <div class="gamaya-summary">
@@ -99,9 +77,6 @@ function initGamayaPage() {
             return;
         }
 
-        const now = new Date();
-        const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
         listEl.innerHTML = items.map(function (g, index) {
             const months = Number(g.months) || 0;
             const paid = Math.min(months, Number(g.paid) || 0);
@@ -109,18 +84,37 @@ function initGamayaPage() {
             const left = months - paid;
             const done = months > 0 && paid >= months;
             const percent = months > 0 ? Math.round((paid / months) * 100) : 0;
-            const payoutDate = gamayaMonthDate(g, Number(g.myTurn) - 1);
-            const payoutPassed = payoutDate <= thisMonth;
             const status = done ? "done" : gamayaStatus(g);
             const totalValue = months * monthly;
-            const payoutRow = g.received
-                ? `<span>${t("gamaya_received_on")}</span>
-                   <span>${formatDisplayDate(g.receivedDate)} · ${formatCurrency(gamayaPayoutAmount(g))}</span>`
-                : `<span>${t(payoutPassed ? "gamaya_payout_past" : "gamaya_payout_future")}</span>
-                   <span>${monthYearText(g, Number(g.myTurn) - 1)} · ${formatCurrency(gamayaPayoutAmount(g))}</span>`;
+
+            const payouts = (g.payouts || []).slice().sort(function (a, b) { return a.turn - b.turn; });
+            const nextPayout = gamayaNextPayout(g);
+            const lastReceived = gamayaLastReceivedPayout(g);
+
+            const payoutRowsHtml = payouts.map(function (p) {
+                const state = p.received
+                    ? `${t("gamaya_payout_received_label")} ${formatDisplayDate(p.receivedDate)}`
+                    : t("gamaya_payout_pending_label");
+                return `
+                    <div class="gamaya-row">
+                        <span>${t("gamaya_turn_word")} ${p.turn} · ${monthYearText(g, p.turn - 1)}</span>
+                        <span>${formatCurrency(Number(p.amount) || 0)} · ${state}</span>
+                    </div>`;
+            }).join("");
+
+            const receiveBtn = nextPayout
+                ? `<button class="goal-btn gamaya-receive-btn" data-gact="receive" data-id="${g.id}" data-turn="${nextPayout.turn}">
+                       <i data-lucide="banknote"></i><span>${t("gamaya_receive_turn")} ${nextPayout.turn}</span>
+                   </button>`
+                : "";
+            const unreceiveBtn = lastReceived
+                ? `<button class="goal-btn gamaya-receive-btn" data-gact="unreceive" data-id="${g.id}" data-turn="${lastReceived.turn}">
+                       <i data-lucide="undo-2"></i><span>${t("gamaya_unreceive")} ${lastReceived.turn}</span>
+                   </button>`
+                : "";
 
             return `
-                        <div class="goal-card gamaya-card gamaya-${status} ${done ? "goal-done" : ""}" style="--i:${index}">
+            <div class="goal-card gamaya-card gamaya-${status} ${done ? "goal-done" : ""}" style="--i:${index}">
                 <div class="goal-top">
                     <div class="goal-icon"><i data-lucide="${done ? "check" : "users"}"></i></div>
                     <div class="goal-info">
@@ -139,7 +133,7 @@ function initGamayaPage() {
 
                 <div class="gamaya-rows">
                     ${done ? "" : `
-                    <div <div class="gamaya-row ${status === "late" ? "gamaya-row-late" : ""}">
+                    <div class="gamaya-row ${status === "late" ? "gamaya-row-late" : ""}">
                         <span>${t("gamaya_next_installment")}</span>
                         <span>${formatCurrency(monthly)} · ${monthYearText(g, paid)}</span>
                     </div>`}
@@ -151,16 +145,11 @@ function initGamayaPage() {
                         <span>${t("gamaya_remaining_label")}</span>
                         <span>${left} · ${formatCurrency(left * monthly)}</span>
                     </div>
-                                        <div class="gamaya-row">
-                        <span>${t("gamaya_my_turn")}</span>
-                        <span>${g.myTurn} ${t("gamaya_of")} ${months}</span>
-                    </div>
-                    ${g.received ? "" : `
                     <div class="gamaya-row">
-                        <span>${t("gamaya_expected_payout")}</span>
+                        <span>${t("gamaya_payouts_title")}</span>
                         <span>${formatCurrency(gamayaPayoutAmount(g))}</span>
-                    </div>`}
-                    <div class="gamaya-row">${payoutRow}</div>
+                    </div>
+                    ${payoutRowsHtml}
                 </div>
 
                 <div class="goal-actions">
@@ -179,13 +168,7 @@ function initGamayaPage() {
                 </div>
 
                 <div class="goal-actions gamaya-actions-2">
-                    ${g.received
-                        ? `<button class="goal-btn gamaya-receive-btn" data-gact="unreceive" data-id="${g.id}">
-                               <i data-lucide="undo-2"></i><span>${t("gamaya_unreceive")}</span>
-                           </button>`
-                        : `<button class="goal-btn gamaya-receive-btn" data-gact="receive" data-id="${g.id}">
-                               <i data-lucide="banknote"></i><span>${t("gamaya_receive")}</span>
-                           </button>`}
+                    ${receiveBtn}${unreceiveBtn}
                 </div>
             </div>`;
         }).join("");
@@ -196,7 +179,7 @@ function initGamayaPage() {
     render();
 
     // ------------------------------
-    // MODAL (إضافة / تعديل)
+    // اختيار الحساب
     // ------------------------------
     // بيسأل: الدفع أو الاستلام ده على أنهي حساب؟
     function pickAccount(g, amount) {
@@ -228,60 +211,10 @@ function initGamayaPage() {
         });
     }
 
-    async function openModal(g) {
-        editingId = g ? g.id : null;
-        titleEl.textContent = t(g ? "gamaya_edit_title" : "gamaya_add_title");
-        const now = new Date();
-        nameInput.value = g ? g.name : "";
-        monthlyInput.value = g ? String(g.monthly) : "";
-        monthsInput.value = g ? String(g.months) : "";
-        turnInput.value = g ? String(g.myTurn) : "";
-        startMonthSel.value = String(g ? g.startMonth : now.getMonth() + 1);
-        startYearInput.value = String(g ? g.startYear : now.getFullYear());
-        modal.classList.add("show");
-    }
-
-    addBtn.onclick = function () { openModal(null); };
-    cancelBtn.onclick = function () { modal.classList.remove("show"); };
-    closeModalOnBackdropClick(modal);
-
-    saveBtn.onclick = async function () {
-        const name = nameInput.value.trim();
-        const monthly = parseAmount(monthlyInput.value);
-        const months = toInt(monthsInput.value);
-        const myTurn = toInt(turnInput.value);
-        const startMonth = toInt(startMonthSel.value);
-        const startYear = toInt(startYearInput.value);
-
-        if (!name) { await customAlert(t("gamaya_enter_name")); nameInput.focus(); return; }
-        if (!monthly || monthly <= 0) { await customAlert(t("gamaya_enter_monthly")); monthlyInput.focus(); return; }
-        if (months < 1 || months > 120) { await customAlert(t("gamaya_enter_months")); monthsInput.focus(); return; }
-        if (myTurn < 1 || myTurn > months) { await customAlert(t("gamaya_enter_turn")); turnInput.focus(); return; }
-        if (startYear < 2000 || startYear > 2100) { await customAlert(t("gamaya_enter_year")); startYearInput.focus(); return; }
-
-        const items = getGamayat();
-
-        if (editingId !== null) {
-            const g = items.find(function (x) { return String(x.id) === String(editingId); });
-            if (!g) { modal.classList.remove("show"); return; }
-            if (months < (Number(g.paid) || 0)) { await customAlert(t("gamaya_months_below_paid")); monthsInput.focus(); return; }
-            g.name = name; g.monthly = monthly; g.months = months;
-            g.myTurn = myTurn; g.startMonth = startMonth; g.startYear = startYear;
-            if (!saveGamayat(items)) return;
-            syncGamayaTransactions(g);
-            showToast(t("gamaya_updated_toast"), "success");
-        } else {
-            items.push({
-                id: "gm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-                name: name, monthly: monthly, months: months, myTurn: myTurn,
-                startMonth: startMonth, startYear: startYear, paid: 0, received: false
-            });
-            if (!saveGamayat(items)) return;
-            showToast(t("gamaya_added_toast"), "success");
-        }
-
-        modal.classList.remove("show");
-        render();
+    // زرار + بيفتح صفحة إضافة جمعية
+    addBtn.onclick = function () {
+        window.pendingGamayaEditId = null;
+        navigateTo("gamaya-form");
     };
 
     // ------------------------------
@@ -298,7 +231,7 @@ function initGamayaPage() {
 
         if (typeof hapticTap === "function") hapticTap();
 
-        if (act === "edit") { openModal(g); return; }
+        if (act === "edit") { window.pendingGamayaEditId = g.id; navigateTo("gamaya-form"); return; }
 
         if (act === "pay") {
             const paid = Number(g.paid) || 0;
@@ -330,25 +263,44 @@ function initGamayaPage() {
         }
 
         if (act === "receive") {
-            const accountId = await pickAccount(g, gamayaPayoutAmount(g));
+            const turn = Number(btn.dataset.turn);
+            const before = (g.payouts || []).find(function (x) { return x.turn === turn; });
+            if (!before || before.received) return;
+            const accountId = await pickAccount(g, Number(before.amount));
             if (!accountId) return;
-            if (!addGamayaTransaction(g, "payout", gamayaPayoutAmount(g), 0, accountId)) return;
-            g.received = true;
-            g.lastAccountId = accountId;
-            g.receivedDate = getTodayDateString();
-            if (!saveGamayat(items)) { removeGamayaTransaction(g.id, "payout", 0); return; }
+
+            // نقرأ الجمعية تاني بعد اختيار الحساب عشان نمنع تسجيل نفس الدور مرتين
+            const fresh = getGamayat();
+            const target = fresh.find(function (x) { return String(x.id) === String(g.id); });
+            const p = target && (target.payouts || []).find(function (x) { return x.turn === turn; });
+            if (!p || p.received) return;
+
+            if (!addGamayaTransaction(target, "payout", Number(p.amount), turn, accountId)) return;
+            p.received = true;
+            p.receivedDate = getTodayDateString();
+            p.txIndex = turn;
+            target.lastAccountId = accountId;
+            if (!saveGamayat(fresh)) { removeGamayaTransaction(target.id, "payout", turn); return; }
             render();
             showToast(t("gamaya_received_toast"), "success");
             return;
         }
 
         if (act === "unreceive") {
+            const turn = Number(btn.dataset.turn);
             const ok = await customConfirm(t("gamaya_unreceive_confirm"));
             if (!ok) return;
-            if (!removeGamayaTransaction(g.id, "payout", 0)) return;
-            g.received = false;
-            g.receivedDate = "";
-            if (!saveGamayat(items)) return;
+
+            const fresh = getGamayat();
+            const target = fresh.find(function (x) { return String(x.id) === String(g.id); });
+            const p = target && (target.payouts || []).find(function (x) { return x.turn === turn; });
+            if (!p || !p.received) return;
+
+            if (!removeGamayaTransaction(target.id, "payout", p.txIndex || 0)) return;
+            p.received = false;
+            p.receivedDate = "";
+            p.txIndex = turn;
+            if (!saveGamayat(fresh)) return;
             render();
             showToast(t("gamaya_unreceived_toast"), "success");
             return;

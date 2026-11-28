@@ -45,6 +45,12 @@ const ROUTES = {
             if (typeof initGamayaPage === "function") initGamayaPage();
         }
     },
+        "gamaya-form": {
+        template: "templates/gamaya-form.html",
+        init: function() {
+            if (typeof initGamayaFormPage === "function") initGamayaFormPage();
+        }
+    },
         recurring: {
         template: "templates/recurring.html",
         init: function() {
@@ -127,6 +133,7 @@ const ROUTE_INIT_NAMES = {
 planning: "initSettingsPage",
     goals: "initGoalsPage",
     gamaya: "initGamayaPage",
+        "gamaya-form": "initGamayaFormPage",
         recurring: "initRecurringPage",
     budgets: "initBudgetsPage",
     statistics: "initStatisticsPage",
