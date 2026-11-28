@@ -61,3 +61,77 @@ body.dark .gamaya-select { border-color: #3d3d3d; }
     background: var(--goal-btn-bg);
 }
 .gamaya-receive-btn svg { width: 18px; height: 18px; }
+/* ---------- لوحة الملخص ---------- */
+.gamaya-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 20px 12px;
+}
+.gamaya-sum-item {
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+}
+.gamaya-sum-main {
+    grid-column: 1 / -1;
+    background: var(--brand-gradient);
+    border-color: transparent;
+}
+.gamaya-sum-label {
+    display: block;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+}
+.gamaya-sum-main .gamaya-sum-label { color: rgba(255, 255, 255, .8); }
+.gamaya-sum-value {
+    display: block;
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: var(--fs-amount);
+    font-weight: var(--fw-amount);
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.gamaya-sum-main .gamaya-sum-value {
+    font-size: var(--fs-balance);
+    color: #fff;
+}
+/* ---------- كارت الجمعية ---------- */
+.gamaya-status {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: var(--fs-caption);
+    font-weight: 700;
+    border-radius: 999px;
+}
+.gamaya-status-active { color: var(--brand-text); background: var(--brand-soft); }
+.gamaya-status-late { color: var(--expense); background: var(--expense-bg); }
+.gamaya-status-done { color: var(--income); background: var(--income-bg); }
+
+.gamaya-card.gamaya-late { box-shadow: inset 0 0 0 1px var(--expense); }
+
+.gamaya-total-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 10px 0 8px;
+    font-size: var(--fs-secondary);
+    color: var(--text-muted);
+}
+.gamaya-total-line strong {
+    font-size: var(--fs-amount);
+    color: var(--text);
+}
+.gamaya-total-line em {
+    margin-inline-start: auto;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--brand-text);
+}
+
+.gamaya-row-late span:last-child { color: var(--expense); }

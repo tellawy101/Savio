@@ -55,18 +55,40 @@ function initGamayaPage() {
                 : "";
         }
 
-        const totalRemaining = items.reduce(function (s, g) {
-            return s + Math.max(0, (Number(g.months) || 0) - (Number(g.paid) || 0)) * (Number(g.monthly) || 0);
-        }, 0);
-
+                const totals = gamayaTotals();
+        const dateText = function(d) {
+            return d.toLocaleDateString(locale, { month: "long", year: "numeric" });
+        };
+        
         if (summaryEl) {
             summaryEl.innerHTML = items.length ? `
-            <div class="goals-summary-card">
-                <span class="goals-summary-label">${t("gamaya_total_remaining")}</span>
-                <div class="goals-summary-value">${formatCurrency(totalRemaining)}</div>
+            <div class="gamaya-summary">
+                <div class="gamaya-sum-item gamaya-sum-main">
+                    <span class="gamaya-sum-label">${t("gamaya_total_remaining")}</span>
+                    <strong class="gamaya-sum-value">${formatCurrency(totals.remaining)}</strong>
+                </div>
+                <div class="gamaya-sum-item">
+                    <span class="gamaya-sum-label">${t("gamaya_sum_active")}</span>
+                    <strong class="gamaya-sum-value">${totals.active}</strong>
+                </div>
+                <div class="gamaya-sum-item">
+                    <span class="gamaya-sum-label">${t("gamaya_sum_paid")}</span>
+                    <strong class="gamaya-sum-value">${formatCurrency(totals.paid)}</strong>
+                </div>
+                <div class="gamaya-sum-item">
+                    <span class="gamaya-sum-label">${t("gamaya_sum_received")}</span>
+                    <strong class="gamaya-sum-value">${formatCurrency(totals.received)}</strong>
+                </div>
+                <div class="gamaya-sum-item">
+                    <span class="gamaya-sum-label">${t("gamaya_sum_next_installment")}</span>
+                    <strong class="gamaya-sum-value">${totals.nextInstallment ? dateText(totals.nextInstallment.date) : "—"}</strong>
+                </div>
+                <div class="gamaya-sum-item">
+                    <span class="gamaya-sum-label">${t("gamaya_sum_next_payout")}</span>
+                    <strong class="gamaya-sum-value">${totals.nextPayout ? dateText(totals.nextPayout.date) : "—"}</strong>
+                </div>
             </div>` : "";
         }
-
         if (!items.length) {
             listEl.innerHTML = `
             <div class="empty-stat">
@@ -89,7 +111,8 @@ function initGamayaPage() {
             const percent = months > 0 ? Math.round((paid / months) * 100) : 0;
             const payoutDate = gamayaMonthDate(g, Number(g.myTurn) - 1);
             const payoutPassed = payoutDate <= thisMonth;
-
+            const status = done ? "done" : gamayaStatus(g);
+            const totalValue = months * monthly;
             const payoutRow = g.received
                 ? `<span>${t("gamaya_received_on")}</span>
                    <span>${formatDisplayDate(g.receivedDate)} · ${formatCurrency(gamayaPayoutAmount(g))}</span>`
@@ -97,23 +120,26 @@ function initGamayaPage() {
                    <span>${monthYearText(g, Number(g.myTurn) - 1)} · ${formatCurrency(gamayaPayoutAmount(g))}</span>`;
 
             return `
-            <div class="goal-card gamaya-card ${done ? "goal-done" : ""}" style="--i:${index}">
+                        <div class="goal-card gamaya-card gamaya-${status} ${done ? "goal-done" : ""}" style="--i:${index}">
                 <div class="goal-top">
                     <div class="goal-icon"><i data-lucide="${done ? "check" : "users"}"></i></div>
                     <div class="goal-info">
                         <span class="goal-name">${escapeHTML(g.name)}</span>
                         <span class="goal-amounts-text">${formatCurrency(monthly)} × ${months}</span>
                     </div>
-                    ${done
-                        ? `<span class="goal-badge">${t("gamaya_done")}</span>`
-                        : `<span class="goal-percent">${percent}%</span>`}
+                    <span class="gamaya-status gamaya-status-${status}">${t(status === "done" ? "gamaya_done" : status === "late" ? "gamaya_status_late" : "gamaya_status_active")}</span>
                 </div>
 
+                <div class="gamaya-total-line">
+                    <span>${t("gamaya_total_value")}</span>
+                    <strong>${formatCurrency(totalValue)}</strong>
+                    <em>${percent}%</em>
+                </div>
                 ${renderProgressBar(percent)}
 
                 <div class="gamaya-rows">
                     ${done ? "" : `
-                    <div class="gamaya-row">
+                    <div <div class="gamaya-row ${status === "late" ? "gamaya-row-late" : ""}">
                         <span>${t("gamaya_next_installment")}</span>
                         <span>${formatCurrency(monthly)} · ${monthYearText(g, paid)}</span>
                     </div>`}
@@ -125,6 +151,15 @@ function initGamayaPage() {
                         <span>${t("gamaya_remaining_label")}</span>
                         <span>${left} · ${formatCurrency(left * monthly)}</span>
                     </div>
+                                        <div class="gamaya-row">
+                        <span>${t("gamaya_my_turn")}</span>
+                        <span>${g.myTurn} ${t("gamaya_of")} ${months}</span>
+                    </div>
+                    ${g.received ? "" : `
+                    <div class="gamaya-row">
+                        <span>${t("gamaya_expected_payout")}</span>
+                        <span>${formatCurrency(gamayaPayoutAmount(g))}</span>
+                    </div>`}
                     <div class="gamaya-row">${payoutRow}</div>
                 </div>
 
