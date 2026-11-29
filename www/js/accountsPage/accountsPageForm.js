@@ -21,7 +21,7 @@ function initAccountsPageForm(renderAccountsPage) {
             `<i data-lucide="wallet" id="selectedIconPreview"></i>`;
         selectedIconLabel.textContent = t("choose_icon_label");
         newAccountIconInput.value = "wallet";
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     
     attachThousandsFormatter(document.getElementById("newAccountBalance"), true);

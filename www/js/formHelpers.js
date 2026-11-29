@@ -50,11 +50,6 @@ function parseAmount(value) {
     return Number(normalizeDigits(value).replace(/,/g, ""));
 }
 
-// بتحوّل قيمة الحقل (أرقام عربية أو فواصل) لرقم
-function parseAmount(value) {
-    return Number(normalizeDigits(value).replace(/,/g, ""));
-}
-
 // بتنظّف النص وتنسّقه: أرقام + كسر لحد خانتين + (اختياري) سالب + فواصل آلاف
 function formatNumberText(raw, allowNegative) {
     let s = normalizeDigits(raw).replace(/,/g, "");
@@ -194,7 +189,16 @@ function deleteAccountWithUndo(accountId, onChange) {
     const deletedAccount = accounts.find(function (a) { return a.id === accountId; });
     if (!deletedAccount) return;
     const deletedPosition = accounts.indexOf(deletedAccount);
-    saveAccounts(accounts.filter(function (a) { return a.id !== accountId; }));
+    const recurring = getRecurring().filter(function (r) { return r.accountId === accountId && r.active; });
+if (recurring.length) {
+    const items = getRecurring();
+    items.forEach(function (r) { if (r.accountId === accountId) r.active = false; });
+    saveRecurring(items);
+}
+    if (!saveAccounts(accounts.filter(function (a) { return a.id !== accountId; }))) return;
+    if (recurring.length && typeof showToast === "function") {
+    showToast(t("account_deleted_recurring_stopped") || "Recurring items on this account were stopped", "error");
+}
     onChange();
     showUndoToast(t("account_deleted_toast"), function () {
         const current = getAccounts();

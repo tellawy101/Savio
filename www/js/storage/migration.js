@@ -95,6 +95,7 @@ function migrateDataToIds() {
     // العلامة بتتحط بس لو كل الكتابات نجحت، عشان لو فشلت التحويل يتعاد بعدين
     if (storageWriteFailures === failuresBefore) {
         safeSetItem("savioIdMigrationDone", "1");
+        if (getDataVersion() < 1) setDataVersion(1);
     }
 }
     // ==============================
@@ -167,3 +168,5 @@ function migrateCategoryTypes() {
         safeSetItem("savioCategoryTypesDone", "1");
     }
 }
+function getDataVersion() { return Number(localStorage.getItem("savioDataVersion")) || 0; }
+function setDataVersion(v) { safeSetItem("savioDataVersion", String(v)); }

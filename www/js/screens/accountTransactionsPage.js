@@ -49,7 +49,7 @@ function initAccountTransactionsPage() {
             accountNameEl.textContent = account.name;
             accountIconEl.innerHTML = `<i data-lucide="${escapeHTML(account.icon)}"></i>`;
             if (window.lucide) {
-                lucide.createIcons();
+                if (typeof ensureLucideIcons === "function") ensureLucideIcons();
             }
         }
     }
@@ -184,7 +184,7 @@ function initAccountTransactionsPage() {
             else transactionsListEl.appendChild(openingLi);
         }
         if (window.lucide) {
-            lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         }
     }
 

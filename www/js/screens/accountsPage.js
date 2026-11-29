@@ -49,7 +49,7 @@ function initAccountsPage() {
             </button>
         `);
         openAddAccountBtn = document.getElementById("openAddAccountBtn");
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     
     if (openAddAccountBtn) {
@@ -236,7 +236,7 @@ function initAccountsPage() {
         
         container.appendChild(list);
         
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     
     renderAccountsPage();

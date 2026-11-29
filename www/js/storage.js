@@ -3,6 +3,7 @@
 // إدارة تخزين المعاملات (مصاريف + دخل) في localStorage
 // ==============================
 const APP_VERSION = "2.5.2";
+const DATA_VERSION = 1;
 const STORAGE_KEY = "transactions";
 const CURRENCY_KEY = "currency";
 const RECURRING_KEY = "savioRecurring";

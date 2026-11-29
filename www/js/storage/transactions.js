@@ -6,10 +6,12 @@
 // ==============================
 // Transactions
 // ==============================
+let _transactionsCache = null;
+function invalidateTransactionsCache() { _transactionsCache = null; }
 
 // بترجع كل المعاملات المخزّنة
 function loadTransactions() {
-
+if (_transactionsCache) return _transactionsCache;
     const raw = localStorage.getItem(STORAGE_KEY);
 
     if (!raw) return [];
@@ -35,6 +37,7 @@ function loadTransactions() {
 
         if (needsSave) {
 safeSetItem(STORAGE_KEY, JSON.stringify(data));
+_transactionsCache = data;
         }
 
         return data;
@@ -76,9 +79,17 @@ showToast(t("data_corrupted_save_stopped"), "error");
         if (!safeSetItem(STORAGE_KEY, JSON.stringify(transactions))) {
         return false;
     }
-
+_transactionsCache = transactions;
     return true;
 }
+
+function clearTransactionsCorruption() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    transactionsCorrupted = false;
+    if (typeof invalidateTransactionsCache === "function") invalidateTransactionsCache();
+    return true;
+}
+function isTransactionsCorrupted() { return transactionsCorrupted; }
 
 // ==============================
 // حساب إجمالي معاملات حساب معيّن (منطق بيزنس منفصل عن العرض)

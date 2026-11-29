@@ -1,5 +1,34 @@
+let _lucideLoading = null;
+function loadLucideOnce() {
+    if (window.lucide) return Promise.resolve(true);
+    if (_lucideLoading) return _lucideLoading;
+    _lucideLoading = new Promise(function (resolve) {
+        const s = document.createElement("script");
+        s.src = "js/vendor/lucide.js"; s.defer = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+    });
+    return _lucideLoading;
+}
+let _chartLoading = null;
+function loadChartOnce() {
+    if (window.Chart) return Promise.resolve(true);
+    if (_chartLoading) return _chartLoading;
+    _chartLoading = new Promise(function (resolve) {
+        const s = document.createElement("script");
+        s.src = "js/vendor/chart.js"; s.defer = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+    });
+    return _chartLoading;
+}
+function ensureLucideIcons(root) {
+    if (window.lucide) { lucide.createIcons(root ? { root: root } : undefined); return; }
+    loadLucideOnce().then(function () { if (window.lucide) lucide.createIcons(root ? { root: root } : undefined); });
+}
 let toastTimer = null;
-
 function showToast(message, type = "error") {
     
     const toast = document.getElementById("toast");

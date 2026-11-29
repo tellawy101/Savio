@@ -27,6 +27,23 @@ const BACKUP_KEYS = [
 // فحص بيانات ملف الاستعادة قبل ما تتكتب
 // بترجع null لو كله سليم، أو سبب الرفض
 // ==============================
+
+function clearAllSavioData() {
+    const keys = Object.keys(localStorage);
+    keys.forEach(function (k) {
+        if (BACKUP_KEYS.indexOf(k) !== -1
+            || k.indexOf("savio") === 0
+            || k.indexOf("lastAccountId_") === 0
+            || k.indexOf("lastCategoryId_") === 0
+            || k.indexOf(SNAPSHOT_PREFIX) === 0
+            || k.indexOf("_corrupted_backup_") !== -1) {
+            try { localStorage.removeItem(k); } catch (e) {}
+        }
+    });
+    if (typeof invalidateTransactionsCache === "function") invalidateTransactionsCache();
+    return true;
+}
+
 function validateBackupData(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
         return "backup data is not an object";
@@ -136,6 +153,29 @@ function validateBackupData(data) {
 
     return null;
 }
+
+function validateBackupPayload(payload) {
+    if (!payload || payload.app !== "Savio" || !payload.data) return "backup app is not Savio";
+    if (payload.version && Number(payload.version) > 1) return "backup version is newer than this app";
+    return validateBackupData(payload.data);
+}
+
+async function showCorruptedDataRecovery() {
+    if (typeof customAlert !== "function" || typeof customConfirm !== "function") return;
+    await customAlert(t("data_corrupted_recovery_info"));
+    const snapshotKeys = Object.keys(localStorage).filter(function (k) { return k.indexOf(SNAPSHOT_PREFIX) === 0; }).sort();
+    if (snapshotKeys.length) {
+        const restore = await customConfirm(t("data_corrupted_restore_snapshot_confirm"));
+        if (restore) { window.location.href = "index.html"; return; }
+    }
+    const discard = await customConfirm(t("data_corrupted_discard_confirm"), { danger: true });
+    if (discard) {
+        clearTransactionsCorruption();
+        await customAlert(t("data_corrupted_discarded"));
+        window.location.href = "index.html";
+    }
+}
+
 // ==============================
 // لقطة احتياطية تلقائية قبل الاستبدال الكامل
 // بتحفظ نسخة من كل البيانات الحالية وبتحتفظ بآخر 3 لقطات بس

@@ -64,7 +64,7 @@ const category = (parentCat ? parentCat.id : ownId) || tx.category || "Other";
                 <span>${t("cb_empty")}</span>
             </div>
             `;
-            if (window.lucide) lucide.createIcons({ root: catBudgetsList });
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons(catBudgetsList);
             return;
         }
 
@@ -103,7 +103,7 @@ const category = (parentCat ? parentCat.id : ownId) || tx.category || "Other";
 
         }).join("");
 
-        if (window.lucide) lucide.createIcons({ root: catBudgetsList });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(catBudgetsList);
     }
 
     // ------------------------------

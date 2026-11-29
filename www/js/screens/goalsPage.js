@@ -70,7 +70,7 @@ function initGoalsPage() {
             </div>
             `;
 
-            if (window.lucide) lucide.createIcons({ root: goalsList });
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons(goalsList);
 
             return;
         }
@@ -91,12 +91,8 @@ function initGoalsPage() {
             let dateText = "";
 
             if (goal.date) {
-                const parts = goal.date.split("-").map(Number);
-
-                if (parts.length === 3 && !parts.some(Number.isNaN)) {
-                    goal.date
-                }
-            }
+    dateText = formatDisplayDate(goal.date) || goal.date;
+}
 
                         return `
             <div class="goal-card ${done ? "goal-done" : ""}">
@@ -126,7 +122,7 @@ function initGoalsPage() {
 
         }).join("");
 
-        if (window.lucide) lucide.createIcons({ root: goalsList });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(goalsList);
     }
 
     // ------------------------------

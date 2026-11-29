@@ -70,7 +70,7 @@ if (addCategoryBtn) {
             `<i data-lucide="tag" id="selectedCategoryIconPreview"></i>`;
         selectedCategoryIconLabel.textContent = t("choose_icon_label");
                 colorPicker.setColor(CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)]);
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
                 if (document.body.classList.contains("add-transaction-page")) {
                     addCategoryModal.classList.add("show");
                 } else {
@@ -96,7 +96,7 @@ if (addSubCategoryBtn) {
             `<i data-lucide="tag" id="selectedCategoryIconPreview"></i>`;
         selectedCategoryIconLabel.textContent = t("choose_icon_label");
         setColorSectionVisible(false);
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         
         if (categoryMenu) categoryMenu.classList.remove("show");
         addCategoryModal.classList.add("show");
@@ -153,7 +153,7 @@ window.renderCategories = function() {
             iconEl.innerHTML = `<i data-lucide="${escapeHTML(category.icon)}"></i>`;
             iconEl.style.cssText = categoryIconStyle(getCategoryColor(category));
         }
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         categoryModal.classList.remove("show");
         notifyFormFieldChanged();
     }
@@ -243,7 +243,7 @@ chips.forEach(function(c, idx) {
         }
     });
     
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 };
 
 if (saveCategoryBtn) {
@@ -289,7 +289,7 @@ if (boxIcon) boxIcon.style.cssText = categoryIconStyle(getCategoryColor(categori
 field.dataset.icon = icon;
 field.dataset.id = editingCategory.id;
 field.removeAttribute("data-i18n");
-if (window.lucide) lucide.createIcons();
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 }
 
             editingCategory = null;
@@ -309,7 +309,7 @@ field.textContent = getCategoryFullName(newCategory);
     const iconEl = window.activeCategoryBox ? window.activeCategoryBox.querySelector(".category-icon") : null;
     if (iconEl) iconEl.innerHTML = `<i data-lucide="${escapeHTML(icon)}"></i>`;
 if (iconEl) iconEl.style.cssText = categoryIconStyle(getCategoryColor(newCategory));
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 }
         saveCategories(categories);
                 if (newSubParent) {
@@ -379,11 +379,12 @@ if (deleteCategoryBtn) {
         if (isSubCategory(selectedCategory)) {
             const parent = getParentCategory(selectedCategory);
             if (parent) moveCategoryReferences(selectedCategory.id, parent);
-        } else {
-            getSubCategories(selectedCategory.id).forEach(function (sub) {
-                deletedIds.push(sub.id);
-            });
-        }
+} else {
+    getSubCategories(selectedCategory.id).forEach(function(sub) {
+        moveCategoryReferences(sub.id, selectedCategory);
+        deletedIds.push(sub.id);
+    });
+}
         categories = categories.filter(category => !deletedIds.includes(category.id));
         saveCategories(categories);
         // نمسح ميزانية الفئة (وفرعيها) معاها عشان متفضلش يتيمة

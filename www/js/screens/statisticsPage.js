@@ -28,9 +28,7 @@ function initStatisticsPage() {
         barChart = renderFlowChart("bar", filtered, currentPeriod, barChart);
         renderMonthCompare(transactions);
 
-        if (typeof lucide !== "undefined") {
-            lucide.createIcons();
-        }
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
 
     // ------------------------------
@@ -62,7 +60,8 @@ function initStatisticsPage() {
     // ------------------------------
     // Initialize
     // ------------------------------
-    updateStatistics();
+    if (typeof loadChartOnce === "function") { loadChartOnce().then(function() { updateStatistics(); }); }
+else { updateStatistics(); }
 
     // تنظيف الرسوم لما نسيب الصفحة
     window.cleanupStatisticsPage = function() {

@@ -100,7 +100,7 @@ if (entry.category) {
                 categoryIconEl.style.cssText = categoryIconStyle(getCategoryColor(getCategoryById(getTxCategoryId(entry)) || { name: entry.category }));
     }
 }
-if (window.lucide) lucide.createIcons();
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         descriptionEl.value = entry.description || "";
         dateEl.value = entry.date || today;
                 syncDateText(dateEl, dateTextEl);
@@ -162,21 +162,25 @@ category: selectedCat ? selectedCat.name : categoryEl.textContent.trim(),
             transactions.push(entryData);
         }
 
+let budgetAlertType = null;
+let monthlyAlertType = null;
+if (type === "expense" && !editId) {
+    budgetAlertType = getBudgetAlertType(entryData.categoryId, entryData.amount, entryData.date);
+    monthlyAlertType = getMonthlyBudgetAlertType(entryData.amount, entryData.date);
+}
 if (!saveTransactions(transactions)) {
     if (debtsBackup !== null) saveDebts(JSON.parse(debtsBackup));
     return;
 };
-        
-                if (type === "expense" && !editId) {
-            const alertType = getBudgetAlertType(entryData.categoryId, entryData.amount, entryData.date);
-            if (alertType) {
-                sendNotificationNow(
-                    Date.now() % 2147483647,
-                    "💰 " + entryData.category,
-                    t("cb_alert_" + alertType)
-                );
-            }
-        }
+if (budgetAlertType) {
+    sendNotificationNow(Date.now() % 2147483647, "💰 " + entryData.category, t("cb_alert_" + budgetAlertType));
+}
+if (budgetAlertType) {
+    sendNotificationNow(Date.now() % 2147483647, "💰 " + entryData.category, t("cb_alert_" + budgetAlertType));
+}
+if (monthlyAlertType) {
+    sendNotificationNow(Date.now() % 2147483647, "💰 " + t("budget"), t("monthly_budget_alert_" + monthlyAlertType));
+}
                 if (!editId) {
             safeSetItem("lastAccountId_" + type, entryData.accountId || "");
             safeSetItem("lastCategoryId_" + type, entryData.categoryId || "");
@@ -209,7 +213,7 @@ categoryEl.textContent = getCategoryFullName(cat);
             if (catIconEl) catIconEl.style.cssText = categoryIconStyle(getCategoryColor(cat));
         }
         
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     
     renderAccounts();

@@ -58,7 +58,7 @@ if (pageName === "add-transaction" || pageName === "gamaya-form") {
                         } else {
                             existingNav.appendChild(fabBtn);
                         }
-                        if (window.lucide) lucide.createIcons({ root: fabBtn });
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons(fabBtn);
                     } else if (!isHome && fabBtn) {
                         fabBtn.remove();
                     }

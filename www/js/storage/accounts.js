@@ -14,8 +14,7 @@ function getAccounts() {
     return safeParse(ACCOUNTS_KEY, []);
 }
 function saveAccounts(accounts) {
-safeSetItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-
+    return safeSetItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 }
 
 // رصيد حساب واحد = الرصيد الافتتاحي + كل الدخل - كل المصروف (التحويلات داخلة في الرصيد)

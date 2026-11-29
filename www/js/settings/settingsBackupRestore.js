@@ -42,7 +42,7 @@ function replaceAllData(data) {
         showToast(t("storage_full"), "error");
         return false;
     }
-
+if (typeof invalidateTransactionsCache === "function") invalidateTransactionsCache();
     return true;
 }
 

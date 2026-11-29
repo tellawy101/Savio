@@ -20,7 +20,7 @@ const importFileInput = document.getElementById("importFileInput");    const res
                 return;
             }
             
-            const validationError = validateBackupData(payload.data);
+const validationError = (typeof validateBackupPayload === "function" ? validateBackupPayload(payload) : validateBackupData(payload.data));
             if (validationError) {
                 console.error("Backup rejected:", validationError);
                 showToast(t("settings_import_invalid"), "error");

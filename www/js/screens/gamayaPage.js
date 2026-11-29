@@ -59,11 +59,11 @@ function initGamayaPage() {
                 </div>
                 <div class="gamaya-sum-item">
                     <span class="gamaya-sum-label">${t("gamaya_sum_next_installment")}</span>
-                    <strong class="gamaya-sum-value">${totals.nextInstallment ? dateText(totals.nextInstallment.date) : "—"}</strong>
+                    <strong class="gamaya-sum-value">${totals.nextInstallment ? escapeHTML(totals.nextInstallment.name || "") + " · " + formatCurrency(totals.nextInstallment.amount) + " · " + dateText(totals.nextInstallment.date) : "—"}</strong>
                 </div>
                 <div class="gamaya-sum-item">
                     <span class="gamaya-sum-label">${t("gamaya_sum_next_payout")}</span>
-                    <strong class="gamaya-sum-value">${totals.nextPayout ? dateText(totals.nextPayout.date) : "—"}</strong>
+                    <strong class="gamaya-sum-value">${totals.nextPayout ? escapeHTML(totals.nextPayout.name || "") + " · " + formatCurrency(totals.nextPayout.amount) + " · " + dateText(totals.nextPayout.date) : "—"}</strong>
                 </div>
             </div>` : "";
         }
@@ -73,7 +73,7 @@ function initGamayaPage() {
                 <i data-lucide="users"></i>
                 <span>${t("gamaya_empty")}</span>
             </div>`;
-            if (window.lucide) lucide.createIcons({ root: listEl });
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons(listEl);
             return;
         }
 
@@ -173,10 +173,23 @@ function initGamayaPage() {
             </div>`;
         }).join("");
 
-        if (window.lucide) lucide.createIcons({ root: listEl });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(listEl);
     }
 
     render();
+
+(function gamayaDueReminder() {
+    if (window._gamayaDueNotified) return;
+    window._gamayaDueNotified = true;
+    const now = new Date();
+    const soon = getGamayat().some(function (gg) {
+        if (gamayaStatus(gg) === "done") return false;
+        const due = gamayaMonthDate(gg, Number(gg.paid) || 0);
+        const diffDays = Math.ceil((due - new Date(now.getFullYear(), now.getMonth(), 1)) / 86400000);
+        return diffDays <= 3;
+    });
+    if (soon && typeof showToast === "function") showToast(t("gamaya_due_soon"), "error");
+})();
 
     // ------------------------------
     // اختيار الحساب
@@ -234,15 +247,25 @@ function initGamayaPage() {
         if (act === "edit") { window.pendingGamayaEditId = g.id; navigateTo("gamaya-form"); return; }
 
         if (act === "pay") {
-            const paid = Number(g.paid) || 0;
-            if (paid >= Number(g.months)) return;
-            const next = paid + 1;
-            const accountId = await pickAccount(g, Number(g.monthly));
-            if (!accountId) return;
-            if (!addGamayaTransaction(g, "installment", Number(g.monthly), next, accountId)) return;
-            g.paid = next;
-            g.lastAccountId = accountId;
-            if (!saveGamayat(items)) { removeGamayaTransaction(g.id, "installment", next); return; }
+            const freshPay = getGamayat();
+const targetPay = freshPay.find(function(x) { return String(x.id) === String(g.id); });
+if (!targetPay) return;
+const paid = Number(targetPay.paid) || 0;
+if (paid >= Number(targetPay.months)) return;
+const next = paid + 1;
+const accountId = await pickAccount(targetPay, Number(targetPay.monthly));
+if (!accountId) return;
+const acc = getAccounts().find(function(a) { return a.id === accountId; });
+if (acc && calculateAccountBalance(acc, loadTransactions()) < Number(targetPay.monthly)) {
+    const proceed = await customConfirm(t("gamaya_pay_low_balance_confirm"));
+    if (!proceed) return;
+}
+const due = gamayaMonthDate(targetPay, paid);
+const dueStr = due.getFullYear() + "-" + String(due.getMonth() + 1).padStart(2, "0") + "-01";
+if (!addGamayaTransaction(targetPay, "installment", Number(targetPay.monthly), next, accountId, dueStr)) return;
+targetPay.paid = next;
+targetPay.lastAccountId = accountId;
+if (!saveGamayat(freshPay)) { removeGamayaTransaction(targetPay.id, "installment", next); return; }
             render();
             showToast(t("gamaya_paid_toast"), "success");
             return;
@@ -254,9 +277,14 @@ function initGamayaPage() {
             const fresh = getGamayat();
             const target = fresh.find(function (x) { return String(x.id) === String(g.id); });
             if (!target || !(Number(target.paid) > 0)) return;
-            if (!removeGamayaTransaction(target.id, "installment", Number(target.paid))) return;
-            target.paid = Number(target.paid) - 1;
-            if (!saveGamayat(fresh)) return;
+            const paidBefore = Number(target.paid);
+if (!removeGamayaTransaction(target.id, "installment", paidBefore)) return;
+target.paid = paidBefore - 1;
+if (!saveGamayat(fresh)) {
+    addGamayaTransaction(target, "installment", Number(target.monthly), paidBefore, target.lastAccountId || "");
+    target.paid = paidBefore; saveGamayat(fresh);
+    return;
+}
             render();
             showToast(t("gamaya_undo_toast"), "success");
             return;
@@ -296,11 +324,17 @@ function initGamayaPage() {
             const p = target && (target.payouts || []).find(function (x) { return x.turn === turn; });
             if (!p || !p.received) return;
 
-            if (!removeGamayaTransaction(target.id, "payout", p.txIndex || 0)) return;
-            p.received = false;
-            p.receivedDate = "";
-            p.txIndex = turn;
-            if (!saveGamayat(fresh)) return;
+            const txIndexBefore = p.txIndex || 0;
+const amountBefore = Number(p.amount) || 0;
+if (!removeGamayaTransaction(target.id, "payout", txIndexBefore)) return;
+p.received = false;
+p.receivedDate = "";
+p.txIndex = turn;
+if (!saveGamayat(fresh)) {
+    addGamayaTransaction(target, "payout", amountBefore, turn, target.lastAccountId || "");
+    p.received = true; saveGamayat(fresh);
+    return;
+}
             render();
             showToast(t("gamaya_unreceived_toast"), "success");
             return;
@@ -309,9 +343,10 @@ function initGamayaPage() {
         if (act === "delete") {
             const ok = await customConfirm(t("gamaya_delete_confirm"), { danger: true });
             if (!ok) return;
-            if (!removeAllGamayaTransactions(g.id)) return;
-            const rest = getGamayat().filter(function (x) { return String(x.id) !== String(g.id); });
-            if (!saveGamayat(rest)) return;
+const txBackup = JSON.stringify(loadTransactions());
+if (!removeAllGamayaTransactions(g.id)) return;
+const rest = getGamayat().filter(function(x) { return String(x.id) !== String(g.id); });
+if (!saveGamayat(rest)) { saveTransactions(JSON.parse(txBackup)); return; }
             render();
             showToast(t("gamaya_deleted_toast"), "success");
         }

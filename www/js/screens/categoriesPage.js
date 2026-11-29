@@ -2,7 +2,7 @@ function initCategoriesPage() {
     const ph = document.getElementById("modals-placeholder");
     if (ph) {
         ph.innerHTML = renderSharedModals();
-        if (window.lucide) lucide.createIcons({ root: ph });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(ph);
     }
     initCategoryPicker();
 
@@ -84,7 +84,7 @@ function initCategoriesPage() {
             box.appendChild(group);
             makeDraggable(group, mainRow.querySelector(".cat-drag"));
         });
-        if (window.lucide) lucide.createIcons({ root: box });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(box);
     }
 
     document.getElementById("categoriesPageList").onclick = function (e) {

@@ -93,7 +93,7 @@ function countCategoryUsage(categoryId) {
 }
 
 function saveCategories(categories) {
-safeSetItem(CATEGORIES_KEY, JSON.stringify(categories));
+return safeSetItem(CATEGORIES_KEY, JSON.stringify(categories));
 }
 
 function getCustomCategoryIcons() {
@@ -101,7 +101,7 @@ function getCustomCategoryIcons() {
 }
 
 function saveCustomCategoryIcons(icons) {
-safeSetItem(CUSTOM_CATEGORY_ICONS_KEY, JSON.stringify(icons));
+return safeSetItem(CUSTOM_CATEGORY_ICONS_KEY, JSON.stringify(icons));
 }
 // عدد معاملات التصنيف (الرئيسي بيشمل فرعياته)
 function countCategoryTransactions(category) {

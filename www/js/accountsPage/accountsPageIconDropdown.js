@@ -57,7 +57,7 @@ document.addEventListener("click", window._accountsPageIconCloseHandler);
             selectedIconLabel.textContent = label;
 iconDropdownList.classList.remove("show");
 if (iconDropdownHome) iconDropdownHome.appendChild(iconDropdownList);
-if (window.lucide) lucide.createIcons();
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         };
     });
 }

@@ -79,7 +79,8 @@ const account = accountObj ? accountObj.name : "";
             const transactions = loadTransactions();
 
             transactions.push({
-                amount: payment,
+            id: generateTransactionId("tx"),
+            amount: payment,
                 account: account,
                 accountId: accountId,
                 description: currentPayDebt.type === "receivable" ?

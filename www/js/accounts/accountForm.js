@@ -21,7 +21,7 @@ function initAccountForm() {
             `<i data-lucide="wallet" id="selectedIconPreview"></i>`;
         selectedIconLabel.textContent = t("choose_icon_label");
         newAccountIconInput.value = "wallet";
-        if (window.lucide) lucide.createIcons();
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     
     if (saveAccountBtn) {
@@ -89,7 +89,7 @@ function initAccountForm() {
                 if (iconEl) iconEl.innerHTML = `<i data-lucide="${escapeHTML(icon)}"></i>`;
             }
             
-            if (window.lucide) lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
             renderAccounts();
             
             showToast(t("account_added_toast"), "success");

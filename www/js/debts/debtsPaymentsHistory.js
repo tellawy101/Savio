@@ -120,7 +120,7 @@ formatAmountNumber(payment.amount);
             });
         }
 
-                if (window.lucide) lucide.createIcons();
+                if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         paymentsHistoryModal.classList.add("show");
         }
         

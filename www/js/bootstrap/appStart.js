@@ -5,6 +5,10 @@
 document.addEventListener("DOMContentLoaded", function () {
     migrateDataToIds();
     migrateCategoryTypes();
+    if (typeof isTransactionsCorrupted === "function" && isTransactionsCorrupted()) {
+    showCorruptedDataRecovery();
+    return;
+}
     seedDefaultCategories();
     let recurringAdded = 0;
     try {

@@ -22,7 +22,7 @@ async function navigateTo(pageName, fromPopState = false) {
             let html = templateCache[pageName];
             if (!html) {
                 app.innerHTML = renderSkeleton();
-                const res = await fetch(route.template + "?v=" + Date.now());
+                const res = await fetch(route.template + "?v=" + (typeof APP_VERSION !== "undefined" ? APP_VERSION : "1"));
                 if (!res.ok) throw new Error("HTTP " + res.status);
                 html = await res.text();
                 templateCache[pageName] = html;
@@ -58,7 +58,7 @@ async function navigateTo(pageName, fromPopState = false) {
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
         ensureCustomConfirmModal();        ensureCustomConfirmModal();
-        if (window.lucide) lucide.createIcons({ root: app });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(app);
         updateBottomNavForPage(pageName);
                 const initName = ROUTE_INIT_NAMES[pageName];
         if (initName && typeof window[initName] !== "function") {

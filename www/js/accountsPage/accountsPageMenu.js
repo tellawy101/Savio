@@ -27,7 +27,7 @@ function initAccountsPageMenu(form, renderAccountsPage) {
             const matchedOption = document.querySelector(`.icon-option[data-icon="${editingAccount.icon}"]`);
             selectedIconLabel.textContent = matchedOption ? matchedOption.dataset.label : editingAccount.icon;
             newAccountIconInput.value = editingAccount.icon;
-            if (window.lucide) lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 
             document.getElementById("newAccountBalance").value =
                 Number(editingAccount.balance).toLocaleString("en-US");

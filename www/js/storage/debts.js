@@ -31,7 +31,7 @@ function getDebts() {
 }
 
 function saveDebts(debts) {
-safeSetItem(DEBTS_KEY, JSON.stringify(debts));
+return safeSetItem(DEBTS_KEY, JSON.stringify(debts));
 }
 function removeDebtPayment(paymentId) {
     const debts = getDebts();
@@ -117,7 +117,7 @@ function updateDebtPayment(paymentId, newAmount, account, accountId, date) {
         debt.status = debt.remaining <= 0 ? "paid" : "open";
     });
 
-                if (!found) return true;
+                if (!found) return false;
         if (exceeds) return false;
     saveDebts(debts);
     return true;

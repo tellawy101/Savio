@@ -51,7 +51,7 @@ function initGamayaFormPage() {
         payoutsEl.querySelectorAll('[data-prow="amount"]').forEach(function (el) {
             attachThousandsFormatter(el);
         });
-        if (window.lucide) lucide.createIcons({ root: payoutsEl });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(payoutsEl);
     }
 
     payoutsEl.addEventListener("input", function (e) {
@@ -150,7 +150,14 @@ function initGamayaFormPage() {
             }
 
             const all = kept.concat(fresh);
+            
             if (!all.length) { await customAlert(t("gamaya_enter_payouts")); return; }
+            const payoutTotal = all.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
+const circleTotal = monthly * months;
+if (payoutTotal !== circleTotal) {
+    const ok = await customConfirm(t("gamaya_payout_total_mismatch"));
+    if (!ok) return;
+}
             if (all.some(function (p) { return p.turn < 1 || p.turn > months; })) {
                 await customAlert(t("gamaya_payout_turn_invalid")); return;
             }
@@ -160,6 +167,10 @@ function initGamayaFormPage() {
 
             if (existing) {
                 if (months < (Number(existing.paid) || 0)) { await customAlert(t("gamaya_months_below_paid")); monthsInput.focus(); return; }
+                if ((Number(existing.paid) || 0) > 0 && (monthly !== Number(existing.monthly) || startMonth !== Number(existing.startMonth) || startYear !== Number(existing.startYear))) {
+    await customAlert(t("gamaya_locked_after_payment"));
+    return;
+}
                 existing.name = name; existing.monthly = monthly; existing.months = months;
                 existing.startMonth = startMonth; existing.startYear = startYear;
                 existing.payouts = all;

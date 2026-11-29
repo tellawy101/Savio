@@ -12,5 +12,5 @@ function getRecurring() {
 }
 
 function saveRecurring(items) {
-    safeSetItem(RECURRING_KEY, JSON.stringify(items));
+return safeSetItem(RECURRING_KEY, JSON.stringify(items));
 }

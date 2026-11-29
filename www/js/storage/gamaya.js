@@ -69,8 +69,9 @@ function getGamayaAccountName(accountId) {
 
 // الحساب بيتحدد وقت الدفع أو الاستلام، مش وقت إنشاء الجمعية
 // index: رقم القسط (للأقساط) أو txIndex بتاع الدور (للقبض)
-function addGamayaTransaction(g, kind, amount, index, accountId) {
+function addGamayaTransaction(g, kind, amount, index, accountId, dueDate) {
     const txs = loadTransactions();
+    const txDate = dueDate || getTodayDateString();
     txs.push({
         id: generateTransactionId("tx"),
         type: kind === "payout" ? "income" : "expense",
@@ -81,7 +82,7 @@ function addGamayaTransaction(g, kind, amount, index, accountId) {
         categoryIcon: "users",
         description: g.name,
         note: "",
-        date: getTodayDateString(),
+        date: txDate,
         time: getCurrentTimeString(),
         isGamaya: true,
         gamayaId: g.id,
@@ -145,7 +146,7 @@ function gamayaTotals() {
             sum.active++;
             const due = gamayaMonthDate(g, paid);
             if (!sum.nextInstallment || due < sum.nextInstallment.date) {
-                sum.nextInstallment = { date: due, amount: monthly };
+                sum.nextInstallment = { date: due, amount: monthly, name: g.name };
             }
         }
 
@@ -160,7 +161,7 @@ function gamayaTotals() {
         if (next) {
             const when = gamayaMonthDate(g, Number(next.turn) - 1);
             if (!sum.nextPayout || when < sum.nextPayout.date) {
-                sum.nextPayout = { date: when, amount: Number(next.amount) || 0 };
+                sum.nextPayout = { date: when, amount: Number(next.amount) || 0, name: g.name };
             }
         }
     });

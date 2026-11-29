@@ -30,6 +30,7 @@ function buildBackupPayload() {
     return {
         app: "Savio",
         version: 1,
+        appVersion: (typeof APP_VERSION !== "undefined" ? APP_VERSION : ""),
         exportedAt: new Date().toISOString(),
         data: backup
     };
@@ -38,7 +39,16 @@ function buildBackupPayload() {
 async function saveAutoBackup(silent) {
     
     if (!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SaveToDownloads)) {
-        return false;
+        try {
+    const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "savio-auto-backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    localStorage.setItem(AUTO_BACKUP_LAST_KEY, new Date().toISOString());
+    return true;
+} catch (err) { console.warn("Web auto backup error:", err); return false; }
     }
     
     const now = new Date();

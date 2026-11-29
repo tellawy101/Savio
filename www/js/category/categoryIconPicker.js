@@ -33,7 +33,7 @@ function selectCategoryIcon(icon, label) {
     categoryIconDropdownList.classList.remove("show");
     if (categoryIconDropdownHome) categoryIconDropdownHome.appendChild(categoryIconDropdownList);
     if (window.lucide) {
-        lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
 }
 
@@ -90,7 +90,7 @@ option.innerHTML = `<i data-lucide="${escapeHTML(item.icon)}"></i><span>${escape
     }
 
     if (window.lucide) {
-        lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
 }
 

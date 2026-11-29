@@ -21,15 +21,19 @@ function getCurrency() {
 
 // بتغير العملة
 function setCurrency(currency) {
-    
-    safeSetItem(CURRENCY_KEY, currency);
+    return safeSetItem(CURRENCY_KEY, currency);
+}
+function hasAnyTransactions() {
+    try { return loadTransactions().length > 0 || getAccounts().some(function (a) { return Number(a.balance) !== 0; }); }
+    catch (e) { return false; }
 }
 
 // بتنسق الرقم بحد أقصى رقمين عشريين
 function formatAmountNumber(amount) {
     const n = Number(amount) || 0;
     const rounded = (Math.round(n * 100) / 100) || 0;
-    return rounded.toLocaleString("en-US", {
+    const locale = (typeof getLanguage === "function" && getLanguage() === "ar") ? "ar-EG" : "en-US";
+    return rounded.toLocaleString(locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
     });

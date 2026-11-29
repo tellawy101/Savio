@@ -79,7 +79,7 @@ function syncAccountIcon(fieldEl) {
     const iconEl = fieldEl.closest(".account-select-box").querySelector(".account-icon");
     const acc = getAccounts().find(function (a) { return a.id === fieldEl.dataset.id; });
     iconEl.innerHTML = acc ? '<i data-lucide="' + escapeHTML(acc.icon) + '"></i>' : "💳";
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 }
 // ==============================
 // التحقق من الفورم
@@ -184,6 +184,7 @@ showToast(t("missing_prefix") + missing);
     }
 
     const fromEntry = {
+        id: generateTransactionId("tx"),
         amount,
         account: fromAccount,
         description: "Transfer → " + toAccount + (note ? " • " + note : ""),
@@ -201,6 +202,7 @@ showToast(t("missing_prefix") + missing);
     };
 
     const toEntry = {
+        id: generateTransactionId("tx"),
         amount,
         account: toAccount,
         description: "Transfer ← " + fromAccount + (note ? " • " + note : ""),

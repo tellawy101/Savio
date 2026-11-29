@@ -18,7 +18,7 @@ document.body.classList.add("has-scroll");
         modalsPlaceholder.innerHTML = renderSharedModals();
     }
 
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     // نصفّر الـ handler القديم (من صفحة تانية)، وكل فورم هيضيف نفسه بعد كده
     window.onFormFieldChanged = null;
     // تشغيل منطق الحسابات/التصنيفات/الفورمات على العناصر الجديدة

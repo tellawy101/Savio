@@ -51,7 +51,7 @@ ${ isHome ? `
 // تفعيل أيقونات lucide (موحدة)
 function initIcons() {
     if (!window.lucide) return;
-    lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 
     // عشان أي createIcons() تاني من الصفحات ما يعيد بنائها ويقطع الأنيميشن
     document.querySelectorAll('.bottom-nav .nav-icon svg[data-lucide]')

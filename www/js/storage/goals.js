@@ -13,6 +13,6 @@ function getGoals() {
 }
 
 function saveGoals(goals) {
-safeSetItem(GOALS_KEY, JSON.stringify(goals));
+return safeSetItem(GOALS_KEY, JSON.stringify(goals));
 
 }

@@ -66,7 +66,7 @@ function initHomePage() {
                 emptyBtn.onclick = function () {
                     navigateTo("add-transaction");
                 };
-            if (window.lucide) lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
             updateFilterSummary(0);
             renderHomeReport();
             return;
@@ -91,6 +91,10 @@ function initHomePage() {
 
         // نص البحث بعد تنضيفه من المسافات الزيادة وتحويله لحروف صغيرة
         const searchTerm = searchInput.value.trim().toLowerCase();
+
+let homeFilteredCount = 0;
+let homeRenderedCount = 0;
+const homeVisibleLimit = window.homeVisibleLimit || 20;
 
         sortedEntries.forEach(({ expense, index }) => {
             if (expense.isTransfer && expense.type === "income") return;
@@ -121,6 +125,9 @@ function initHomePage() {
                 const txDay = (expense.date || "").slice(0, 10);
                 if (!txDay || txDay < hr.from || txDay > hr.to) return;
             }
+            homeFilteredCount++;
+if (homeRenderedCount >= homeVisibleLimit) return;
+homeRenderedCount++;
             // استخدام مكوّن الكارت المشترك
             const li = createTransactionElement(expense);
             expenseList.appendChild(li);
@@ -187,6 +194,12 @@ function initHomePage() {
             // استدعاء مكوّن السحب المشترك بسطر واحد!
             attachSwipeActions(card, { deleteEl: deleteBtn, editEl: editBtn });
         });
+        if (homeFilteredCount > homeRenderedCount) {
+    const moreLi = document.createElement("li");
+    moreLi.innerHTML = '<button class="goal-btn" style="width:100%">' + escapeHTML(t("show_more") || "Show more") + " (" + (homeFilteredCount - homeRenderedCount) + ")</button>";
+    moreLi.querySelector("button").onclick = function () { window.homeVisibleLimit = (window.homeVisibleLimit || 20) + 20; renderExpenses(); };
+    expenseList.appendChild(moreLi);
+}
         const openingTypeValue = typeFilter ? typeFilter.value : "";
         const openingAccountValue = accountFilter ? accountFilter.value : "";
         const openingCategoryValue = categoryFilter ? categoryFilter.value : "";
@@ -239,7 +252,7 @@ function initHomePage() {
                 if (openingSortMode === "date_asc") expenseList.prepend(openingLi);
                 else expenseList.appendChild(openingLi);
             });
-            if (window.lucide) lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         }
         updateFilterSummary(expenseList.children.length);
         if (!expenseList.children.length) {
@@ -248,7 +261,7 @@ function initHomePage() {
         renderHomeReport();
 
         if (window.lucide) {
-            lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         }
     }
 

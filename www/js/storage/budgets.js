@@ -14,7 +14,7 @@ function getBudget() {
 }
 
 function saveBudget(amount) {
-safeSetItem(BUDGET_KEY, amount);
+return safeSetItem(BUDGET_KEY, amount);
 
 }
 
@@ -30,7 +30,7 @@ function getCategoryBudgets() {
 }
 
 function saveCategoryBudgets(budgets) {
-safeSetItem(CATEGORY_BUDGETS_KEY, JSON.stringify(budgets));
+return safeSetItem(CATEGORY_BUDGETS_KEY, JSON.stringify(budgets));
 }
 // بيقارن شهر التاريخ (YYYY-MM-DD) بالشهر الحالي كنص، من غير تحويل لـ Date
 function isDateInCurrentMonth(dateStr) {
@@ -43,17 +43,33 @@ function isDateInCurrentMonth(dateStr) {
 function getBudgetAlertType(categoryId, amount, date) {
     const limit = Number(getCategoryBudgets()[categoryId]) || 0;
     if (limit <= 0) return null;
-
     if (!isDateInCurrentMonth(date)) return null;
-    
-    let after = 0;
+    const ids = [categoryId];
+    try {
+        getCategories().forEach(function(c) {
+            if (c.parentId === categoryId) ids.push(c.id);
+        });
+    } catch (e) {}
+    let after = Number(amount) || 0;
     loadTransactions().forEach(function(tx) {
         if (tx.type !== "expense" || tx.isTransfer === true || tx.isGamaya === true) return;
-        if (getTxCategoryId(tx) !== categoryId || !tx.date) return;
-        
-        if (isDateInCurrentMonth(tx.date)) {
-            after += Number(tx.amount) || 0;
-        }
+        if (ids.indexOf(getTxCategoryId(tx)) === -1 || !tx.date) return;
+        if (isDateInCurrentMonth(tx.date)) after += Number(tx.amount) || 0;
+    });
+    if (after > limit) return "over";
+    if (after >= limit) return "full";
+    if (after >= limit * 0.8) return "near";
+    return null;
+}
+function getMonthlyBudgetAlertType(amount, date) {
+    const limit = getBudget();
+    if (limit <= 0) return null;
+    if (!isDateInCurrentMonth(date)) return null;
+    let after = Number(amount) || 0;
+    loadTransactions().forEach(function(tx) {
+        if (tx.type !== "expense" || tx.isTransfer === true || tx.isGamaya === true) return;
+        if (!tx.date || !isDateInCurrentMonth(tx.date)) return;
+        after += Number(tx.amount) || 0;
     });
     if (after > limit) return "over";
     if (after >= limit) return "full";

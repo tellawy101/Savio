@@ -126,7 +126,7 @@ getCategoriesByType(typeSelect.value === "income" ? "income" : "expense").forEac
                 <i data-lucide="repeat"></i>
                 <span>${t("recurring_empty")}</span>
             </div>`;
-            if (window.lucide) lucide.createIcons({ root: listEl });
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons(listEl);
             return;
         }
 
@@ -168,7 +168,7 @@ getCategoriesByType(typeSelect.value === "income" ? "income" : "expense").forEac
             })
             .join("");
 
-        if (window.lucide) lucide.createIcons({ root: listEl });
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons(listEl);
     }
 
     // ------------------------------

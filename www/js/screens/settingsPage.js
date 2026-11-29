@@ -46,7 +46,7 @@ setupVersionTexts();
     const modalsPlaceholder = document.getElementById("modals-placeholder");
 if (modalsPlaceholder) {
     modalsPlaceholder.innerHTML = renderSharedModals();
-    if (window.lucide) lucide.createIcons({ root: modalsPlaceholder });
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons(modalsPlaceholder);
 }
 }
 
@@ -130,7 +130,9 @@ setupPicker({
     getValue: getCurrency,
     setValue: setCurrency,
         confirmMessage: function() {
-        return t("currency_change_confirm");
+        return hasAnyTransactions() ?
+    t("currency_change_confirm_with_data") :
+    t("currency_change_confirm");
     },
     getLabelText: function(value) {
         return value;
@@ -158,7 +160,7 @@ function updateThemeModalIcon(value) {
     if (!holder) return;
     const name = value === "dark" ? "moon" : value === "light" ? "sun" : "monitor";
     holder.innerHTML = '<i data-lucide="' + name + '"></i>';
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 }
 // ------------------------------
 // المظهر (فاتح / داكن / حسب النظام)
@@ -313,7 +315,7 @@ setupPrivacy();
                 showToast(t("snapshot_restore_failed"), "error");
                 return;
             }
-
+if (typeof invalidateTransactionsCache === "function") invalidateTransactionsCache();
             BACKUP_KEYS.forEach(function (key) {
                 if (Object.prototype.hasOwnProperty.call(snapshot.data, key)) {
                     localStorage.setItem(key, snapshot.data[key]);
@@ -345,7 +347,7 @@ showToast(t("backup_take_failed_clear"), "error");
                 return;
             }
             
-            BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+            clearAllSavioData();
 
             await customAlert(t("settings_clear_done"));
 

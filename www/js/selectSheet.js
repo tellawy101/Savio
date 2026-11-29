@@ -44,7 +44,7 @@ sheet.className = "modal select-sheet" + (select.hasAttribute("data-popup") ? " 
                 label.appendChild(ic);
             }
             if (opt) label.appendChild(document.createTextNode(opt.textContent));
-            if (window.lucide) lucide.createIcons();
+            if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         }
 
         function close() { sheet.classList.remove("show"); }
@@ -74,7 +74,7 @@ sheet.className = "modal select-sheet" + (select.hasAttribute("data-popup") ? " 
                 };
                 list.appendChild(b);
             });
-                        if (window.lucide) lucide.createIcons();
+                        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
             sheet.classList.add("show");
             }
             

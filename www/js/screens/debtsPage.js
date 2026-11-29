@@ -206,7 +206,7 @@ attachSwipeActions(card, { deleteEl: bgDelete, editEl: bgEdit, maxOffset: 60, th
         netBalance.classList.toggle("period-expense", net < 0);
         netBalance.classList.toggle("period-income", net >= 0);
 
-        if (window.lucide) lucide.createIcons();
+        if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     }
     renderDebts();
     window.cleanupDebtsPage = function() {

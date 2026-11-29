@@ -84,7 +84,7 @@ item.className = "account-item" + (isDisabled ? " account-item-disabled" : "");
     const iconEl = window.activeAccountBox ? window.activeAccountBox.querySelector(".account-icon") : null;
     if (iconEl) iconEl.innerHTML = `<i data-lucide="${escapeHTML(account.icon)}"></i>`;
     
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
     
     accountModal.classList.remove("show");
     notifyFormFieldChanged();
@@ -93,7 +93,7 @@ item.className = "account-item" + (isDisabled ? " account-item-disabled" : "");
         accountsList.appendChild(item);
     });
     
-    if (window.lucide) lucide.createIcons();
+    if (typeof ensureLucideIcons === "function") ensureLucideIcons();
 };
 
 if (editAccountBtn) {
@@ -113,7 +113,7 @@ document.getElementById("selectedIconPreviewWrap").innerHTML =
 const matchedOption = document.querySelector(`.icon-option[data-icon="${editingAccount.icon}"]`);
 selectedIconLabel.textContent = matchedOption ? matchedOption.dataset.label : editingAccount.icon;
 newAccountIconInput.value = editingAccount.icon;
-if (window.lucide) lucide.createIcons();
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         document.getElementById("newAccountBalance").value =
             Number(editingAccount.balance).toLocaleString("en-US");
         
