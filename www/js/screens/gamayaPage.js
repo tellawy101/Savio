@@ -260,9 +260,7 @@ if (acc && calculateAccountBalance(acc, loadTransactions()) < Number(targetPay.m
     const proceed = await customConfirm(t("gamaya_pay_low_balance_confirm"));
     if (!proceed) return;
 }
-const due = gamayaMonthDate(targetPay, paid);
-const dueStr = due.getFullYear() + "-" + String(due.getMonth() + 1).padStart(2, "0") + "-01";
-if (!addGamayaTransaction(targetPay, "installment", Number(targetPay.monthly), next, accountId, dueStr)) return;
+if (!addGamayaTransaction(targetPay, "installment", Number(targetPay.monthly), next, accountId)) return;
 targetPay.paid = next;
 targetPay.lastAccountId = accountId;
 if (!saveGamayat(freshPay)) { removeGamayaTransaction(targetPay.id, "installment", next); return; }
