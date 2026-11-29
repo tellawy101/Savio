@@ -1,11 +1,13 @@
 {
   "name": "savio",
-"version": "2.5.2",
+"version": "2.5.3",
   "description": "Savio expense and debt manager",
   "private": true,
   "scripts": {
-    "build": "echo Savio web app ready"
-  },
+  "build": "echo Savio web app ready",
+  "test": "node tests/savio-logic.test.js",
+  "lint": "eslint www/js --ext .js"
+},
     "dependencies": {
     "@capacitor/android": "^7.4.0",
     "@capacitor/core": "^7.4.0",
