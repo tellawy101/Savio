@@ -358,9 +358,7 @@ const matchedIcon = getFullIconLibrary().find(item => item.icon === icon);
 selectedCategoryIconLabel.textContent =
     matchedIcon ? matchedIcon.label : icon;
 
-if (window.lucide) {
-    lucide.createIcons();
-}
+if (typeof ensureLucideIcons === "function") ensureLucideIcons();
         
 
         if (categoryMenu) categoryMenu.classList.remove("show");
