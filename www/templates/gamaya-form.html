@@ -34,11 +34,27 @@
         </div>
 
         <div class="gamaya-float gamaya-float-select">
-            <input type="month" id="gamayaStart">
-            <label for="gamayaStart" data-i18n="gamaya_start_month">Start month</label>
+            <button type="button" id="gamayaStartBtn" class="gamaya-start-btn"></button>
+            <input type="hidden" id="gamayaStart">
+            <label for="gamayaStartBtn" data-i18n="gamaya_start_month">Start month</label>
         </div>
 
         <button id="saveGamayaBtn" class="budget-save-btn" data-i18n="save">Save</button>
 
+    </div>
+
+    <div id="gamayaMonthModal" class="modal">
+        <div class="modal-content budget-modal-content">
+            <div class="modal-header">
+                <h3 id="gamayaMonthTitle" data-i18n="gamaya_start_month">Start month</h3>
+            </div>
+            <div class="gamaya-year-row">
+                <button type="button" id="gamayaYearPrevBtn" class="gamaya-year-btn" aria-label="Previous year">‹</button>
+                <strong id="gamayaYearLabel"></strong>
+                <button type="button" id="gamayaYearNextBtn" class="gamaya-year-btn" aria-label="Next year">›</button>
+            </div>
+            <div id="gamayaMonthList" class="gamaya-month-list"></div>
+            <button type="button" id="cancelGamayaMonthBtn" class="budget-save-btn" style="background:transparent;color:var(--text-muted);border:1px solid var(--c-line);" data-i18n="cancel">Cancel</button>
+        </div>
     </div>
 </div>

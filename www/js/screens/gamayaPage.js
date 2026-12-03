@@ -10,7 +10,7 @@ function initGamayaPage() {
     const listEl = document.getElementById("gamayaList");
     const pickModal = document.getElementById("gamayaAccountModal");
     const pickTitle = document.getElementById("gamayaPickTitle");
-    const pickSel = document.getElementById("gamayaPickAccount");
+    const pickList = document.getElementById("gamayaPickList");
     const pickConfirm = document.getElementById("confirmGamayaAccountBtn");
     const pickCancel = document.getElementById("cancelGamayaAccountBtn");
 
@@ -203,12 +203,29 @@ function initGamayaPage() {
                 resolve(null);
                 return;
             }
+            if (!pickList) {
+                const oldSel = document.getElementById("gamayaPickAccount");
+                if (oldSel) {
+                    const newList = document.createElement("div");
+                    newList.id = "gamayaPickList";
+                    newList.className = "gamaya-pick-list";
+                    oldSel.replaceWith(newList);
+                }
+            }
+            const listEl2 = document.getElementById("gamayaPickList");
+            if (!listEl2) return;
             pickTitle.textContent = t("gamaya_pick_account") + " · " + formatCurrency(amount);
-            pickSel.innerHTML = accounts.map(function (a) {
-                return `<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`;
-            }).join("");
             const last = g.lastAccountId;
-            pickSel.value = accounts.some(function (a) { return a.id === last; }) ? last : accounts[0].id;
+            let selectedId = accounts.some(function (a) { return a.id === last; }) ? last : accounts[0].id;
+            listEl2.innerHTML = accounts.map(function (a) {
+                return `<button type="button" class="gamaya-pick-item${a.id === selectedId ? " selected" : ""}" data-id="${escapeHTML(a.id)}"><span>${escapeHTML(a.name)}</span><span class="gamaya-pick-dot"></span></button>`;
+            }).join("");
+            listEl2.onclick = function (e) {
+                const btn = e.target.closest(".gamaya-pick-item");
+                if (!btn) return;
+                selectedId = btn.dataset.id;
+                listEl2.querySelectorAll(".gamaya-pick-item").forEach(function (b) { b.classList.toggle("selected", b === btn); });
+            };
 
             let finished = false;
             function finish(value) {
@@ -217,7 +234,7 @@ function initGamayaPage() {
                 pickModal.classList.remove("show");
                 resolve(value);
             }
-            pickConfirm.onclick = function () { finish(pickSel.value); };
+            pickConfirm.onclick = function () { finish(selectedId); };
             pickCancel.onclick = function () { finish(null); };
             pickModal.onclick = function (e) { if (e.target === pickModal) finish(null); };
             pickModal.classList.add("show");

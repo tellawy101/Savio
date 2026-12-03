@@ -15,7 +15,16 @@ function initGamayaFormPage() {
     const payoutsEl = document.getElementById("gamayaPayouts");
     const addPayoutBtn = document.getElementById("addGamayaPayoutBtn");
     const startInput = document.getElementById("gamayaStart");
+    const startBtn = document.getElementById("gamayaStartBtn");
+    const monthModal = document.getElementById("gamayaMonthModal");
+    const monthList = document.getElementById("gamayaMonthList");
+    const yearLabel = document.getElementById("gamayaYearLabel");
+    const yearPrevBtn = document.getElementById("gamayaYearPrevBtn");
+    const yearNextBtn = document.getElementById("gamayaYearNextBtn");
+    const monthCancelBtn = document.getElementById("cancelGamayaMonthBtn");
     const saveBtn = document.getElementById("saveGamayaBtn");
+    const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
+    let monthPickerYear = new Date().getFullYear();
 
     // صفوف أدوار القبض: { turn, amount, locked }
     let payoutRows = [];
@@ -104,6 +113,47 @@ function initGamayaFormPage() {
     const sYear = g ? g.startYear : now.getFullYear();
     const sMonth = g ? g.startMonth : now.getMonth() + 1;
     startInput.value = sYear + "-" + String(sMonth).padStart(2, "0");
+    monthPickerYear = sYear;
+
+    function updateStartBtn() {
+        const parts = String(startInput.value || "").split("-");
+        const y = parseInt(parts[0], 10) || new Date().getFullYear();
+        const m = parseInt(parts[1], 10) || 1;
+        if (startBtn) startBtn.textContent = new Date(y, m - 1, 1).toLocaleDateString(locale, { month: "long", year: "numeric" });
+    }
+    updateStartBtn();
+
+    function renderMonthList() {
+        if (!monthList) return;
+        if (yearLabel) yearLabel.textContent = String(monthPickerYear);
+        const cur = String(startInput.value || "").split("-");
+        const curY = parseInt(cur[0], 10);
+        const curM = parseInt(cur[1], 10);
+        monthList.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+            const name = new Date(monthPickerYear, m - 1, 1).toLocaleDateString(locale, { month: "long" });
+            return `<button type="button" class="gamaya-pick-item${curY === monthPickerYear && curM === m ? " selected" : ""}" data-month="${m}"><span>${escapeHTML(name)}</span><span class="gamaya-pick-dot"></span></button>`;
+        }).join("");
+    }
+    function openMonthPicker() {
+        const parts = String(startInput.value || "").split("-");
+        monthPickerYear = parseInt(parts[0], 10) || new Date().getFullYear();
+        renderMonthList();
+        if (monthModal) monthModal.classList.add("show");
+    }
+    function closeMonthPicker() { if (monthModal) monthModal.classList.remove("show"); }
+    if (startBtn) startBtn.onclick = openMonthPicker;
+    if (yearPrevBtn) yearPrevBtn.onclick = function () { monthPickerYear -= 1; renderMonthList(); };
+    if (yearNextBtn) yearNextBtn.onclick = function () { monthPickerYear += 1; renderMonthList(); };
+    if (monthCancelBtn) monthCancelBtn.onclick = closeMonthPicker;
+    if (monthModal) monthModal.onclick = function (e) { if (e.target === monthModal) closeMonthPicker(); };
+    if (monthList) monthList.onclick = function (e) {
+        const btn = e.target.closest(".gamaya-pick-item");
+        if (!btn) return;
+        const m = parseInt(btn.dataset.month, 10);
+        startInput.value = monthPickerYear + "-" + String(m).padStart(2, "0");
+        updateStartBtn();
+        closeMonthPicker();
+    };
 
     payoutRows = g
         ? (g.payouts || []).slice().sort(function (a, b) { return a.turn - b.turn; }).map(function (p) {

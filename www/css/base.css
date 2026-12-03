@@ -311,7 +311,7 @@ button:hover {
 
 /* أنيميشن الشيتس: بتطلع من تحت وتنزل لتحت */
 :is(
-    #customConfirmModal, #goalModal, #goalMoneyModal, #catBudgetModal, #incomeModal,
+    #customConfirmModal, #gamayaAccountModal, #gamayaMonthModal, #goalModal, #goalMoneyModal, #catBudgetModal, #incomeModal,
     #exportFallbackModal, #importManualModal, #restorePreviewModal, #currencyPickerModal,
     #aboutModal, #privacyModal, #budgetModal, #categoryModal, #addCategoryModal,
     #addAccountModal, #accountModal, #accountMenu, #categoryMenu, #dataModal,
@@ -374,6 +374,20 @@ background: var(--dk-pop);
 #customConfirmModal {
     align-items: flex-end;
     padding-top: 0;
+}
+
+#gamayaAccountModal, #gamayaMonthModal {
+    align-items: flex-end;
+    padding-top: 0;
+}
+
+#gamayaAccountModal .modal-content, #gamayaMonthModal .modal-content {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 16px max(22px, env(safe-area-inset-bottom));
 }
 
 #customConfirmModal .custom-confirm-content {
