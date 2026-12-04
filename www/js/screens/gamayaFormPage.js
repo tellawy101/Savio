@@ -205,8 +205,8 @@ function initGamayaFormPage() {
             const payoutTotal = all.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
 const circleTotal = monthly * months;
 if (payoutTotal !== circleTotal) {
-    const ok = await customConfirm(t("gamaya_payout_total_mismatch"));
-    if (!ok) return;
+    await customAlert(t("gamaya_payout_total_must_match")); return;
+    
 }
             if (all.some(function (p) { return p.turn < 1 || p.turn > months; })) {
                 await customAlert(t("gamaya_payout_turn_invalid")); return;
@@ -217,7 +217,7 @@ if (payoutTotal !== circleTotal) {
 
             if (existing) {
                 if (months < (Number(existing.paid) || 0)) { await customAlert(t("gamaya_months_below_paid")); monthsInput.focus(); return; }
-                if ((Number(existing.paid) || 0) > 0 && (monthly !== Number(existing.monthly) || startMonth !== Number(existing.startMonth) || startYear !== Number(existing.startYear))) {
+                if (((Number(existing.paid) || 0) > 0 || (existing.payouts || []).some(function (p) { return p.received; })) && (monthly !== Number(existing.monthly) || startMonth !== Number(existing.startMonth) || startYear !== Number(existing.startYear))) {
     await customAlert(t("gamaya_locked_after_payment"));
     return;
 }

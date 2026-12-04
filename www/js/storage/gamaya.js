@@ -38,22 +38,22 @@ function gamayaMonthDate(g, offset) {
 
 // إجمالي اللي هتقبضه = مجموع مبالغ كل الأدوار
 function gamayaPayoutAmount(g) {
-    return (g.payouts || []).reduce(function (s, p) {
+    return (g.payouts || []).reduce(function(s, p) {
         return s + (Number(p.amount) || 0);
     }, 0);
 }
 
 // أقرب دور لسه ما اتقبضش (بالترتيب)
 function gamayaNextPayout(g) {
-    const open = (g.payouts || []).filter(function (p) { return !p.received; });
-    open.sort(function (a, b) { return a.turn - b.turn; });
+    const open = (g.payouts || []).filter(function(p) { return !p.received; });
+    open.sort(function(a, b) { return a.turn - b.turn; });
     return open[0] || null;
 }
 
 // آخر دور اتقبض (للتراجع)
 function gamayaLastReceivedPayout(g) {
-    const done = (g.payouts || []).filter(function (p) { return p.received; });
-    done.sort(function (a, b) { return b.turn - a.turn; });
+    const done = (g.payouts || []).filter(function(p) { return p.received; });
+    done.sort(function(a, b) { return b.turn - a.turn; });
     return done[0] || null;
 }
 
@@ -63,7 +63,7 @@ function gamayaLastReceivedPayout(g) {
 // kind: "installment" (مصروف) | "payout" (دخل)
 // ------------------------------
 function getGamayaAccountName(accountId) {
-    const acc = getAccounts().find(function (a) { return a.id === accountId; });
+    const acc = getAccounts().find(function(a) { return a.id === accountId; });
     return acc ? acc.name : "";
 }
 
@@ -95,7 +95,7 @@ function addGamayaTransaction(g, kind, amount, index, accountId, dueDate) {
 // بتمسح معاملة واحدة بالظبط (نفس النوع ونفس الرقم)
 function removeGamayaTransaction(gamayaId, kind, index) {
     const txs = loadTransactions();
-    const i = txs.findIndex(function (tx) {
+    const i = txs.findIndex(function(tx) {
         return tx.isGamaya && tx.gamayaId === gamayaId && tx.gamayaKind === kind &&
             (tx.gamayaIndex || 0) === (index || 0);
     });
@@ -108,7 +108,7 @@ function removeGamayaTransaction(gamayaId, kind, index) {
 function syncGamayaTransactions(g) {
     const txs = loadTransactions();
     let changed = false;
-    txs.forEach(function (tx) {
+    txs.forEach(function(tx) {
         if (!tx.isGamaya || tx.gamayaId !== g.id) return;
         tx.description = g.name;
         changed = true;
@@ -119,7 +119,7 @@ function syncGamayaTransactions(g) {
 // لما الجمعية تتحذف، نمسح كل معاملاتها (والرصيد يرجع زي ما كان)
 function removeAllGamayaTransactions(gamayaId) {
     const txs = loadTransactions();
-    const rest = txs.filter(function (tx) { return !(tx.isGamaya && tx.gamayaId === gamayaId); });
+    const rest = txs.filter(function(tx) { return !(tx.isGamaya && tx.gamayaId === gamayaId); });
     if (rest.length === txs.length) return true;
     return saveTransactions(rest);
 }
@@ -128,7 +128,7 @@ function removeAllGamayaTransactions(gamayaId) {
 function gamayaStatus(g) {
     const months = Number(g.months) || 0;
     const paid = Number(g.paid) || 0;
-    if (months > 0 && paid >= months) return "done";
+    if (months > 0 && paid >= months && (g.payouts || []).every(function(p) { return p.received; })) return "done";
     const now = new Date();
     const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     return gamayaMonthDate(g, paid) < thisMonth ? "late" : "active";
@@ -137,11 +137,11 @@ function gamayaStatus(g) {
 // ملخص كل الجمعيات للوحة أعلى الصفحة
 function gamayaTotals() {
     const sum = { active: 0, remaining: 0, paid: 0, received: 0, nextInstallment: null, nextPayout: null };
-    getGamayat().forEach(function (g) {
+    getGamayat().forEach(function(g) {
         const months = Number(g.months) || 0;
         const monthly = Number(g.monthly) || 0;
         const paid = Math.min(months, Number(g.paid) || 0);
-
+        
         if (gamayaStatus(g) !== "done") {
             sum.active++;
             const due = gamayaMonthDate(g, paid);
@@ -149,14 +149,14 @@ function gamayaTotals() {
                 sum.nextInstallment = { date: due, amount: monthly, name: g.name };
             }
         }
-
+        
         sum.remaining += (months - paid) * monthly;
         sum.paid += paid * monthly;
-
-        (g.payouts || []).forEach(function (p) {
+        
+        (g.payouts || []).forEach(function(p) {
             if (p.received) sum.received += Number(p.amount) || 0;
         });
-
+        
         const next = gamayaNextPayout(g);
         if (next) {
             const when = gamayaMonthDate(g, Number(next.turn) - 1);

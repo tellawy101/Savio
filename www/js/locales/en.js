@@ -461,6 +461,7 @@ gamaya_due_soon: "A savings-circle installment is due soon or late — open My S
 gamaya_pay_low_balance_confirm: "The account balance is less than the installment. Continue and let the balance go negative?",
 gamaya_locked_after_payment: "After the first payment you can't change the installment or start month — it would break the old payment calculations.",
 gamaya_payout_total_mismatch: "The payout turns total differs from the circle total (installment × months). Continue anyway?",
+gamaya_payout_total_must_match: "The payout turns total must exactly equal the circle total (installment × months).",
 currency_change_confirm_with_data: "There are existing transactions and accounts. Changing the currency only changes the label — amounts will not be converted. Continue?",
 data_corrupted_recovery_info: "Your transaction data is corrupted and cannot be read. Saving is paused to protect your data until you choose a fix.",
 data_corrupted_restore_snapshot_confirm: "There is a snapshot from before the last restore. Restore from it?",

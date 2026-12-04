@@ -183,7 +183,7 @@ body.dark #gamayaFormPage .gamaya-float select:focus {
     padding: 0 6px;
     transform: translateY(-50%) scale(1);
     transform-origin: right center;
-    background: var(--bg);
+    background: #F4F5F7;
     color: var(--text-muted);
     font-size: var(--fs-body);
     font-weight: 400;
