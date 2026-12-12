@@ -70,7 +70,7 @@ ${renderFormHeader(type, capitalize(type), '<i data-lucide="check"></i>')}
 <div class="amount-section">
     <div class="amount-display">
 <span class="currency">${escapeHTML(getCurrency())}</span>
-        <input type="tel" id="${type}Amount" inputmode="numeric" value="0">
+        <input type="tel" id="${type}Amount" inputmode="numeric" placeholder="0">
     </div>
 </div>
 
@@ -131,7 +131,7 @@ ${renderFormHeader("transfer", "Transfer", '<i data-lucide="check"></i>')}
 <div class="amount-section">
     <div class="amount-display">
 <span class="currency">${escapeHTML(getCurrency())}</span>
-        <input type="tel" id="transferAmount" inputmode="numeric" value="0">
+        <input type="tel" id="transferAmount" inputmode="numeric" placeholder="0">
     </div>
 </div>
 ${renderTransferFields()}

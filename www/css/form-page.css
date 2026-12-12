@@ -127,7 +127,7 @@ body.has-scroll {
 #expenseAmount::placeholder,
 #transferAmount::placeholder
 {
-    color: #111;
+    color: var(--brand);
 }
 
 #incomeAmount:focus,

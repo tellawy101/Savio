@@ -75,10 +75,8 @@ function attachAmountFormatter(inputEl, onValidChange) {
     
     inputEl.addEventListener("input", function() {
         let formatted = formatNumberText(this.value, false);
-        if (formatted === "") formatted = "0";
-        
         this.value = formatted;
-        resizeAmountInput(inputEl, formatted);
+        resizeAmountInput(inputEl, formatted || "0");
         
         if (typeof onValidChange === "function") onValidChange();
     });
