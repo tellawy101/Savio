@@ -169,3 +169,7 @@
     width: 100% !important;
     height: 100% !important;
 }
+.dark .stat-icon {
+    background: var(--dk-field);
+    color: #5EEAD4;
+}

@@ -166,7 +166,30 @@ async function showCorruptedDataRecovery() {
     const snapshotKeys = Object.keys(localStorage).filter(function (k) { return k.indexOf(SNAPSHOT_PREFIX) === 0; }).sort();
     if (snapshotKeys.length) {
         const restore = await customConfirm(t("data_corrupted_restore_snapshot_confirm"));
-        if (restore) { window.location.href = "index.html"; return; }
+        if (restore) {
+    let snapshot = null;
+    try {
+        snapshot = JSON.parse(localStorage.getItem(snapshotKeys[snapshotKeys.length - 1]));
+    } catch (e) {
+        snapshot = null;
+    }
+    if (!snapshot || !snapshot.data) {
+        await customAlert(t("snapshot_restore_failed"));
+        return;
+    }
+    if (typeof invalidateTransactionsCache === "function") invalidateTransactionsCache();
+    BACKUP_KEYS.forEach(function(key) {
+        if (Object.prototype.hasOwnProperty.call(snapshot.data, key)) {
+            localStorage.setItem(key, snapshot.data[key]);
+        } else {
+            localStorage.removeItem(key);
+        }
+    });
+    clearTransactionsCorruption();
+    await customAlert(t("snapshot_restore_done"));
+    window.location.href = "index.html";
+    return;
+}
     }
     const discard = await customConfirm(t("data_corrupted_discard_confirm"), { danger: true });
     if (discard) {

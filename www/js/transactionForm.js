@@ -175,9 +175,6 @@ if (!saveTransactions(transactions)) {
 if (budgetAlertType) {
     sendNotificationNow(Date.now() % 2147483647, "💰 " + entryData.category, t("cb_alert_" + budgetAlertType));
 }
-if (budgetAlertType) {
-    sendNotificationNow(Date.now() % 2147483647, "💰 " + entryData.category, t("cb_alert_" + budgetAlertType));
-}
 if (monthlyAlertType) {
     sendNotificationNow(Date.now() % 2147483647, "💰 " + t("budget"), t("monthly_budget_alert_" + monthlyAlertType));
 }

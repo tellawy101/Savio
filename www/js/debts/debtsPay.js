@@ -113,7 +113,11 @@ const account = accountObj ? accountObj.name : "";
             currentPayDebt.remaining = Math.round((currentPayDebt.remaining - payment) * 100) / 100;
             currentPayDebt.status = currentPayDebt.remaining <= 0 ? "paid" : "open";
 
-            saveDebts(debts);
+            if (!saveDebts(debts)) {
+    transactions.pop();
+    saveTransactions(transactions);
+    return;
+}
             renderDebts();
 
             payDebtModal.classList.remove("show");

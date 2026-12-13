@@ -253,6 +253,8 @@ function mergeBackupData(data) {
         mergeTransactions(data, writes);
         mergeDebts(data, writes);
         mergeAccounts(data, writes);
+mergeRecurring(data, writes);
+mergeCategoryBudgets(data, writes);
 
         return writeMergedData(writes);
     } catch (e) {
@@ -260,4 +262,38 @@ function mergeBackupData(data) {
         showToast(t("merge_cancelled_corrupt"), "error");
         return false;
     }
+}
+function mergeRecurring(data, writes) {
+    if (!data[RECURRING_KEY]) return;
+
+    const merged = readCurrentArray(RECURRING_KEY);
+    const knownIds = new Set();
+    merged.forEach(function (x) {
+        if (x.id !== undefined && x.id !== null) knownIds.add(x.id);
+    });
+
+    JSON.parse(data[RECURRING_KEY]).forEach(function (x) {
+        if (x.id !== undefined && x.id !== null && knownIds.has(x.id)) return;
+        merged.push(x);
+    });
+
+    writes[RECURRING_KEY] = merged;
+}
+
+function mergeCategoryBudgets(data, writes) {
+    if (!data[CATEGORY_BUDGETS_KEY]) return;
+
+    let current = {};
+    try {
+        current = JSON.parse(localStorage.getItem(CATEGORY_BUDGETS_KEY) || "{}") || {};
+    } catch (e) {
+        current = {};
+    }
+
+    const incoming = JSON.parse(data[CATEGORY_BUDGETS_KEY]) || {};
+    Object.keys(incoming).forEach(function (k) {
+        if (!Object.prototype.hasOwnProperty.call(current, k)) current[k] = incoming[k];
+    });
+
+    writes[CATEGORY_BUDGETS_KEY] = current;
 }

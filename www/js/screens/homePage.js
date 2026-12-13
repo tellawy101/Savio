@@ -97,7 +97,7 @@ let homeRenderedCount = 0;
 const homeVisibleLimit = window.homeVisibleLimit || 20;
 
         sortedEntries.forEach(({ expense, index }) => {
-            if (expense.isTransfer && expense.type === "income") return;
+            if (!(typeFilter && typeFilter.value) && expense.isTransfer) return;
             const accountValue = accountFilter ? accountFilter.value : "";
             if (
                 accountValue &&

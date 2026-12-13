@@ -47,12 +47,12 @@ function normalizeDigits(str) {
 
 // بتحوّل قيمة الحقل (أرقام عربية أو فواصل) لرقم
 function parseAmount(value) {
-    return Number(normalizeDigits(value).replace(/,/g, ""));
+    return Number(normalizeDigits(value).replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2").replace(/,/g, ""));
 }
 
 // بتنظّف النص وتنسّقه: أرقام + كسر لحد خانتين + (اختياري) سالب + فواصل آلاف
 function formatNumberText(raw, allowNegative) {
-    let s = normalizeDigits(raw).replace(/,/g, "");
+    let s = normalizeDigits(raw).replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2").replace(/,/g, "");
     const negative = allowNegative && s.trim().charAt(0) === "-";
     s = s.replace(/[^\d.]/g, "");
     
@@ -202,6 +202,12 @@ if (recurring.length) {
         const current = getAccounts();
         current.splice(Math.min(deletedPosition, current.length), 0, deletedAccount);
         saveAccounts(current);
+if (recurring.length) {
+    const items = getRecurring();
+    const ids = recurring.map(function(r) { return r.id; });
+    items.forEach(function(r) { if (ids.indexOf(r.id) !== -1) r.active = true; });
+    saveRecurring(items);
+}
         onChange();
     });
 }

@@ -165,6 +165,19 @@ function initAccountTransactionsPage() {
 `;
 
             transactionsListEl.appendChild(li);
+            li.style.cursor = "pointer";
+            li.onclick = function () {
+                if (transaction.isGamaya) { showToast(t("gamaya_tx_locked")); return; }
+                if (transaction.isTransfer) {
+                    window.pendingAddTransactionTab = "transfer";
+                    window.pendingEditTransactionId = transaction.transferId;
+                    navigateTo("add-transaction");
+                    return;
+                }
+                window.pendingAddTransactionTab = transaction.type;
+                window.pendingEditTransactionId = transaction.id;
+                navigateTo("add-transaction");
+            };
         });
         if (showOpening) {
             const openingLi = document.createElement("li");
