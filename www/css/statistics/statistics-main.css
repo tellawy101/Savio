@@ -46,7 +46,7 @@
     align-items: center;
     justify-content: center;
     width: auto;
-    height: 34px;
+    height: 44px;
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -84,7 +84,7 @@
     box-sizing: border-box;
     background: #FFFFFF;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--r-card);
 }
 
 .stat-icon {
