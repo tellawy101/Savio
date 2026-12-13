@@ -89,7 +89,7 @@ function initDebtsPaymentsHistory(debts, renderDebts) {
 
                 const date = document.createElement("span");
                 date.className = "payment-row-date";
-date.textContent = [payment.date, payment.time].filter(Boolean).join(" ");
+date.textContent = [formatDisplayDate(payment.date), payment.time].filter(Boolean).join(" ");
 
                 main.appendChild(account);
                 main.appendChild(date);

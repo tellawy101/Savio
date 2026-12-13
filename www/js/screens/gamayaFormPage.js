@@ -23,7 +23,7 @@ function initGamayaFormPage() {
     const yearNextBtn = document.getElementById("gamayaYearNextBtn");
     const monthCancelBtn = document.getElementById("cancelGamayaMonthBtn");
     const saveBtn = document.getElementById("saveGamayaBtn");
-    const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
+    const locale = getLanguage() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
     let monthPickerYear = new Date().getFullYear();
 
     // صفوف أدوار القبض: { turn, amount, locked }

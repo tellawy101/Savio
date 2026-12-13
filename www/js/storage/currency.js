@@ -32,7 +32,7 @@ function hasAnyTransactions() {
 function formatAmountNumber(amount) {
     const n = Number(amount) || 0;
     const rounded = (Math.round(n * 100) / 100) || 0;
-    const locale = (typeof getLanguage === "function" && getLanguage() === "ar") ? "ar-EG" : "en-US";
+    const locale = (typeof getLanguage === "function" && getLanguage() === "ar") ? "ar-EG-u-nu-latn" : "en-US";
     return rounded.toLocaleString(locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2

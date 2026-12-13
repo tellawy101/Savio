@@ -14,7 +14,7 @@ function initGamayaPage() {
     const pickConfirm = document.getElementById("confirmGamayaAccountBtn");
     const pickCancel = document.getElementById("cancelGamayaAccountBtn");
 
-    const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
+    const locale = getLanguage() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
     function monthYearText(g, offset) {
         return gamayaMonthDate(g, offset).toLocaleDateString(locale, { month: "long", year: "numeric" });
     }

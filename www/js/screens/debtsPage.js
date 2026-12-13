@@ -79,7 +79,7 @@ function initDebtsPage() {
 
         <div class="debt-card-main-row">
             <div class="debt-card-details">
-${debt.dueDate ? escapeHTML(debt.dueDate) : t("debts_no_due_date")}
+${debt.dueDate ? escapeHTML(formatDisplayDate(debt.dueDate)) : t("debts_no_due_date")}
                 </div>
           <div class="debt-card-amount">
 

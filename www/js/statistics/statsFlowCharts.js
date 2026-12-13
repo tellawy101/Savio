@@ -33,7 +33,7 @@ function renderFlowChart(type, transactions, period, oldChart) {
         return oldChart;
     }
 
-    const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
+    const locale = getLanguage() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
     const { labels, incomeData, expenseData } =
         groupTransactionsForChart(transactions, period, getTransactionDate, locale);
 

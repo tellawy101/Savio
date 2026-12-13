@@ -75,7 +75,7 @@ function initGoalsPage() {
             return;
         }
 
-        const locale = getLanguage() === "ar" ? "ar-EG" : "en-US";
+        const locale = getLanguage() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
 
         goalsList.innerHTML = goals.map(goal => {
 
