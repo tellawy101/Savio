@@ -59,8 +59,10 @@
     outline: none;
 }
 
-.auth-input:focus {
+#authOverlay .auth-input:focus,
+#authOverlay .auth-input:focus-visible {
     border-color: #0F766E;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, .18);
 }
 
 .auth-btn {

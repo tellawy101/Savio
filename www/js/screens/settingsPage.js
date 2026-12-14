@@ -7,6 +7,22 @@
 
 function initSettingsPage() {
     
+    // تسجيل الخروج من الحساب
+    (function setupLogout() {
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (!logoutBtn) return;
+        const isAr = typeof getLanguage === "function" && getLanguage() === "ar";
+        const lbl = document.getElementById("logoutLabel");
+        const dsc = document.getElementById("logoutDesc");
+        if (lbl) lbl.textContent = isAr ? "تسجيل الخروج" : "Sign out";
+        if (dsc) dsc.textContent = isAr ? "تخرج من حسابك على الجهاز ده" : "Sign out of your account on this device";
+        logoutBtn.addEventListener("click", function() {
+            if (window.SavioAuth && typeof window.SavioAuth.signOut === "function") {
+                window.SavioAuth.signOut();
+            }
+        });
+    })();
+    
     // تحديث رقم الإصدار في كل الأماكن من مصدر واحد (APP_VERSION)
     function setupVersionTexts() {
     const aboutVersionText = document.getElementById("aboutVersionText");
