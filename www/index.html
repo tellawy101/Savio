@@ -3,12 +3,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script src="js/bootstrap/earlyHead.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="js/bootstrap/earlyHead.js"></script>
    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Savio</title>
 
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/home.css?v=20261107a">
     <link rel="stylesheet" href="css/navigation.css">
     <link rel="stylesheet" href="css/swipe-card.css">
@@ -166,5 +166,8 @@
 <script defer src="js/screens/addTransactionPage.js"></script>
 <script defer src="js/screens/accountTransactionsPage.js"></script>
 
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="js/auth/authGate.js"></script>
 <script defer src="js/bootstrap/appStart.js"></script>
 </html> 

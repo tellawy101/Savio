@@ -2,7 +2,7 @@
 // bootstrap/appStart.js
 // نقطة بداية التطبيق: بيتحمّل آخر سكريبت في الصفحة
 // ==============================================================
-document.addEventListener("DOMContentLoaded", function () {
+function startSavioApp() {
     migrateDataToIds();
     migrateCategoryTypes();
     if (typeof isTransactionsCorrupted === "function" && isTransactionsCorrupted()) {
@@ -27,4 +27,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (typeof runAutoBackupIfNeeded === "function") {
         runAutoBackupIfNeeded();
     }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.SavioAuth && typeof window.SavioAuth.requireUser === "function") {
+        window.SavioAuth.requireUser();
+        return;
+    }
+    startSavioApp();
 });
