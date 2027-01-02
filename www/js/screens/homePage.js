@@ -111,8 +111,8 @@ if (expense.isTransfer && expense.type === "income") return;
             if (categoryValue && getTxCategoryId(expense) !== categoryValue) return;
             const typeValue = typeFilter ? typeFilter.value : "";
             if (typeValue === "transfer" && !expense.isTransfer) return;
-            if (typeValue === "income" && (expense.isTransfer || expense.isGamaya || expense.type !== "income")) return;
-            if (typeValue === "expense" && (expense.isTransfer || expense.isGamaya || expense.type !== "expense")) return;
+            if (typeValue === "income" && (expense.isTransfer || expense.isGamaya || expense.debtId || expense.type !== "income")) return;
+            if (typeValue === "expense" && (expense.isTransfer || expense.isGamaya || expense.debtId || expense.type !== "expense")) return;
             const searchableText = [expense.description, getTxCategoryName(expense), getTxAccountName(expense)]
                 .filter(Boolean)
                 .join(" ")

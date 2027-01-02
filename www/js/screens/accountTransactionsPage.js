@@ -34,7 +34,7 @@ function initAccountTransactionsPage() {
     const accountTransactions = transactions.filter((transaction) => {
         const sameAccount = getTxAccountId(transaction) === accountId;
         const sameType = type === "transfer" ? !!transaction.isTransfer : transaction.type === type;
-        return sameAccount && sameType && (type === "transfer" || (!transaction.isTransfer && !transaction.isGamaya));
+        return sameAccount && sameType && (type === "transfer" || (!transaction.isTransfer && !transaction.isGamaya && !transaction.debtId));
     });
     const openingAccount = getAccounts().find((a) => a.id === accountId);
     const openingBalance = openingAccount ? Number(openingAccount.balance) || 0 : 0;

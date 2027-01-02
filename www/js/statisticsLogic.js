@@ -16,7 +16,7 @@ function calculateSummary(transactions) {
     let expense = 0;
 
     transactions.forEach((transaction) => {
-        if (transaction.isTransfer === true || transaction.isGamaya === true) return;
+        if (transaction.isTransfer === true || transaction.isGamaya === true || transaction.debtId) return;
         const amount = Number(transaction.amount) || 0;
         if (transaction.type === "income") income += amount;
         if (transaction.type === "expense") expense += amount;
@@ -37,7 +37,7 @@ function calculateCategoryBreakdown(transactions) {
         if (
     transaction.type !== "expense" ||
     transaction.isTransfer === true ||
-    transaction.isGamaya === true
+    transaction.isGamaya === true || transaction.debtId
 ) return;
                 const mainId = transaction.categoryId && (catParentById[transaction.categoryId] || transaction.categoryId);
         const knownName = mainId && catNameById[mainId];
@@ -87,7 +87,7 @@ function calculateSubBreakdown(transactions, mainId) {
         if (
     tx.type !== "expense" ||
     tx.isTransfer === true ||
-    tx.isGamaya === true
+    tx.isGamaya === true || tx.debtId
 ) return;
         if (!(tx.categoryId in names)) return;
         totals[tx.categoryId] = (totals[tx.categoryId] || 0) + (Number(tx.amount) || 0);
@@ -105,7 +105,7 @@ function calculateAccountBreakdown(transactions) {
     });
 
     transactions.forEach((transaction) => {
-        if (transaction.isTransfer === true || transaction.isGamaya === true) return;
+        if (transaction.isTransfer === true || transaction.isGamaya === true || transaction.debtId) return;
         const knownName = transaction.accountId && accNameById[transaction.accountId];
         const name = knownName || transaction.account || t("stats_account_unknown");
         const key = knownName ? "id:" + transaction.accountId : "name:" + name;
@@ -139,7 +139,7 @@ function groupTransactionsForChart(transactions, currentPeriod, getTransactionDa
     transactions.forEach((transaction) => {
         if (
     transaction.isTransfer === true ||
-    transaction.isGamaya === true ||
+    transaction.isGamaya === true || transaction.debtId ||
     !transaction.date
 ) return;
         const date = getTransactionDate(transaction);
@@ -188,7 +188,7 @@ function calculateDailyAverage(transactions, currentPeriod) {
     const todayEnd = new Date();
     todayEnd.setHours(23, 59, 59, 999);
     const pastTransactions = transactions.filter((transaction) => {
-    if (transaction.isTransfer === true || transaction.isGamaya === true) return false;
+    if (transaction.isTransfer === true || transaction.isGamaya === true || transaction.debtId) return false;
     if (!transaction.date) return true;
     
     const parts = String(transaction.date).split("-").map(Number);
@@ -213,7 +213,7 @@ function calculateDailyAverage(transactions, currentPeriod) {
         transactions.forEach((transaction) => {
             if (
     transaction.isTransfer === true ||
-    transaction.isGamaya === true ||
+    transaction.isGamaya === true || transaction.debtId ||
     !transaction.date
 ) return;
             const parts = String(transaction.date).split("-").map(Number);

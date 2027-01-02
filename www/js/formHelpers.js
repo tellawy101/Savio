@@ -52,7 +52,7 @@ function parseAmount(value) {
 
 // بتنظّف النص وتنسّقه: أرقام + كسر لحد خانتين + (اختياري) سالب + فواصل آلاف
 function formatNumberText(raw, allowNegative) {
-    let s = normalizeDigits(raw).replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2").replace(/,/g, "");
+    let s = normalizeDigits(raw).replace(/,/g, "");
     const negative = allowNegative && s.trim().charAt(0) === "-";
     s = s.replace(/[^\d.]/g, "");
     

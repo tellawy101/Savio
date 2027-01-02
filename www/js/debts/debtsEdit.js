@@ -73,6 +73,14 @@ if (type !== editingDebt.type && Array.isArray(editingDebt.payments) && editingD
             editingDebt.remaining = Math.max(0, Math.round((editingDebt.amount - editingDebt.paid) * 100) / 100);
             editingDebt.status = editingDebt.remaining <= 0 ? "paid" : "open";
 
+const txs = loadTransactions();
+const origin = txs.find(function(tx) { return tx.debtId === editingDebt.id && !tx.debtPaymentId; });
+if (origin) {
+    origin.amount = amount;
+    origin.type = type === "payable" ? "income" : "expense";
+    origin.description = person;
+    if (!saveTransactions(txs)) return;
+}
 saveDebts(debts);
             renderDebts();
             editDebtModal.classList.remove("show");
