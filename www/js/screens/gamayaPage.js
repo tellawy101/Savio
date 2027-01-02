@@ -353,7 +353,7 @@ if ((Number(target.paid) || 0) < turn) {
 
             if (!addGamayaTransaction(target, "payout", Number(p.amount), turn, accountId, transactionDate)) return;
             p.received = true;
-            p.receivedDate = getTodayDateString();
+            p.receivedDate = transactionDate;
             p.txIndex = turn;
             target.lastAccountId = accountId;
             if (!saveGamayat(fresh)) { removeGamayaTransaction(target.id, "payout", turn); return; }
