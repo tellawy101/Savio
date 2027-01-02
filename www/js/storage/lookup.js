@@ -40,6 +40,7 @@ function getCategoryIdByName(name) {
     const cat = getLookup(CATEGORIES_KEY, getCategories).byName.get(name);
     return cat ? cat.id : null;
 }
+
 function getTxAccountId(tx) {
         if (tx.accountId) return tx.accountId;
     return getAccountIdByName(tx.account) || null;
@@ -51,8 +52,17 @@ function getTxCategoryId(tx) {
 }
 function getAccountNameById(id, fallback) {
     const acc = id ? getLookup(ACCOUNTS_KEY, getAccounts).byId.get(id) : null;
-    return acc ? acc.name : (fallback || "");
+    
+    if (acc) return acc.name;
+    
+    if (id) {
+        return t("account_deleted_label") ||
+            (getLanguage() === "ar" ? "حساب محذوف" : "Deleted account");
+    }
+    
+    return fallback || "";
 }
+
 function getAccountIconById(id, fallbackName) {
     const lookup = getLookup(ACCOUNTS_KEY, getAccounts);
     const acc = (id && lookup.byId.get(id)) || (fallbackName && lookup.byName.get(fallbackName)) || null;

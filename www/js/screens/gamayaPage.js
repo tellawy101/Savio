@@ -217,6 +217,8 @@ function initGamayaPage() {
             pickTitle.textContent = t("gamaya_pick_account") + " · " + formatCurrency(amount);
             const last = g.lastAccountId;
             let selectedId = accounts.some(function (a) { return a.id === last; }) ? last : accounts[0].id;
+            const dateInput = document.getElementById("gamayaPickDate");
+if (dateInput) dateInput.value = getTodayDateString();
             listEl2.innerHTML = accounts.map(function (a) {
                 return `<button type="button" class="gamaya-pick-item${a.id === selectedId ? " selected" : ""}" data-id="${escapeHTML(a.id)}"><span>${escapeHTML(a.name)}</span><span class="gamaya-pick-dot"></span></button>`;
             }).join("");
@@ -234,7 +236,17 @@ function initGamayaPage() {
                 pickModal.classList.remove("show");
                 resolve(value);
             }
-            pickConfirm.onclick = function () { finish(selectedId); };
+            pickConfirm.onclick = function() {
+    if (!dateInput || !dateInput.value) {
+        showToast(t("missing_prefix") + t("gamaya_transaction_date"), "error");
+        return;
+    }
+    
+    finish({
+        accountId: selectedId,
+        date: dateInput.value
+    });
+};
             pickCancel.onclick = function () { finish(null); };
             pickModal.onclick = function (e) { if (e.target === pickModal) finish(null); };
             pickModal.classList.add("show");
@@ -270,14 +282,17 @@ if (!targetPay) return;
 const paid = Number(targetPay.paid) || 0;
 if (paid >= Number(targetPay.months)) return;
 const next = paid + 1;
-const accountId = await pickAccount(targetPay, Number(targetPay.monthly));
-if (!accountId) return;
+const result = await pickAccount(targetPay, Number(targetPay.monthly));
+if (!result) return;
+
+const accountId = result.accountId;
+const transactionDate = result.date;
 const acc = getAccounts().find(function(a) { return a.id === accountId; });
 if (acc && calculateAccountBalance(acc, loadTransactions()) < Number(targetPay.monthly)) {
     const proceed = await customConfirm(t("gamaya_pay_low_balance_confirm"));
     if (!proceed) return;
 }
-if (!addGamayaTransaction(targetPay, "installment", Number(targetPay.monthly), next, accountId)) return;
+if (!addGamayaTransaction(targetPay, "installment", Number(targetPay.monthly), next, accountId, transactionDate)) return;
 targetPay.paid = next;
 targetPay.lastAccountId = accountId;
 if (!saveGamayat(freshPay)) { removeGamayaTransaction(targetPay.id, "installment", next); return; }
@@ -308,18 +323,35 @@ if (!saveGamayat(fresh)) {
 
         if (act === "receive") {
             const turn = Number(btn.dataset.turn);
-            const before = (g.payouts || []).find(function (x) { return x.turn === turn; });
-            if (!before || before.received) return;
-            const accountId = await pickAccount(g, Number(before.amount));
+            const before = (g.payouts || []).find(function(x) { return x.turn === turn; });
+if (!before || before.received) return;
+
+// منع الاستلام قبل سداد الأقساط المطلوبة حتى الدور
+if ((Number(g.paid) || 0) < turn) {
+    showToast(t("gamaya_payout_installments_due"), "error");
+    return;
+}
+
+const result = await pickAccount(g, Number(before.amount));
+if (!result) return;
+
+const accountId = result.accountId;
+const transactionDate = result.date;
             if (!accountId) return;
 
             // نقرأ الجمعية تاني بعد اختيار الحساب عشان نمنع تسجيل نفس الدور مرتين
             const fresh = getGamayat();
             const target = fresh.find(function (x) { return String(x.id) === String(g.id); });
-            const p = target && (target.payouts || []).find(function (x) { return x.turn === turn; });
-            if (!p || p.received) return;
+            const p = target && (target.payouts || []).find(function(x) { return x.turn === turn; });
+if (!p || p.received) return;
 
-            if (!addGamayaTransaction(target, "payout", Number(p.amount), turn, accountId)) return;
+// إعادة التحقق بعد اختيار الحساب
+if ((Number(target.paid) || 0) < turn) {
+    showToast(t("gamaya_payout_installments_due"), "error");
+    return;
+}
+
+            if (!addGamayaTransaction(target, "payout", Number(p.amount), turn, accountId, transactionDate)) return;
             p.received = true;
             p.receivedDate = getTodayDateString();
             p.txIndex = turn;

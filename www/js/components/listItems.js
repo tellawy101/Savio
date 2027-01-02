@@ -51,13 +51,27 @@ function createTransactionElement(expense, options = {}) {
     // العنوان والوصف
     let title = getTxCategoryName(expense) || expense.title || (typeof t === "function" ? t("unspecified") : "Unspecified");
     let subtitle = getTxAccountName(expense);
-    if (isTransfer) {
-        title = typeof t === "function" ? t("transfer_title") : "Transfer";
-                                const isAr = (typeof getLanguage === "function" && getLanguage() === "ar");
-        const wrap = function(s) { return isAr ? s : "\u2066" + s + "\u2069"; };
-                const arrow = isAr ? "\u2B05\uFE0E" : "\u27A1\uFE0E";
-        subtitle = `${wrap(getTxAccountName(expense))} ${arrow} ${wrap(getAccountNameById(expense.transferToId, expense.transferTo))}`;
-    }
+
+if (isTransfer) {
+    title = typeof t === "function" ? t("transfer_title") : "Transfer";
+    
+    const isAr = (typeof getLanguage === "function" && getLanguage() === "ar");
+    const wrap = function(s) {
+        return isAr ? s : "\u2066" + s + "\u2069";
+    };
+    
+    const arrow = isAr ? "\u2B05\uFE0E" : "\u27A1\uFE0E";
+    
+    const fromAccount = isIncome ?
+        getAccountNameById(expense.transferFromId, expense.transferFrom) :
+        getTxAccountName(expense);
+    
+    const toAccount = isIncome ?
+        getTxAccountName(expense) :
+        getAccountNameById(expense.transferToId, expense.transferTo);
+    
+    subtitle = `${wrap(fromAccount)} ${arrow} ${wrap(toAccount)}`;
+}
     if (expense.isGamaya) {
         title = t("gamaya_tx_title");
         subtitle = getTxAccountName(expense) + " · " + t(expense.gamayaKind === "payout" ? "gamaya_kind_payout" : "gamaya_kind_installment");

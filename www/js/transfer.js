@@ -183,6 +183,16 @@ showToast(t("missing_prefix") + missing);
         transactions = transactions.filter(t => t.transferId !== editTransferId);
     }
 
+// التحقق من كفاية رصيد حساب المصدر
+const sourceAccount = getAccounts().find(function(account) {
+    return account.id === fromAccountId;
+});
+
+if (!sourceAccount || calculateAccountBalance(sourceAccount, transactions) < amount) {
+    showToast(t("insufficient_transfer_balance"));
+    return;
+}
+
     const fromEntry = {
         id: generateTransactionId("tx"),
         amount,

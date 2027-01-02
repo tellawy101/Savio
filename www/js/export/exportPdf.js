@@ -28,7 +28,7 @@ function buildTransactionsPdfElement(rows, totals) {
         return "<tr style='page-break-inside:avoid;'>" +
             "<td style='" + cellStyle + "'>" + escapeHTML(tx.date) + "</td>" +
             "<td style='" + cellStyle + "'>" + escapeHTML(tx.time) + "</td>" +
-            "<td style='" + cellStyle + "color:" + color + ";'>" + escapeHTML(getExportTypeLabel(tx.type, tx.isTransfer)) + "</td>" +
+            "<td style='" + cellStyle + "color:" + color + ";'>" + escapeHTML(getExportTypeLabel(tx.type, tx.isTransfer, tx.isGamaya)) + "</td>" +
                         "<td style='" + cellStyle + "'>" + escapeHTML(getTxCategoryName(tx)) + "</td>" +
                 "<td style='" + cellStyle + "'>" + escapeHTML(getTxAccountName(tx)) + "</td>" +
             "<td style='" + cellStyle + "'>" + escapeHTML(tx.description) + "</td>" +

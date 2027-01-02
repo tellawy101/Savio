@@ -16,7 +16,7 @@ function calculateSummary(transactions) {
     let expense = 0;
 
     transactions.forEach((transaction) => {
-        if (transaction.isTransfer === true) return;
+        if (transaction.isTransfer === true || transaction.isGamaya === true) return;
         const amount = Number(transaction.amount) || 0;
         if (transaction.type === "income") income += amount;
         if (transaction.type === "expense") expense += amount;
@@ -34,7 +34,11 @@ function calculateCategoryBreakdown(transactions) {
         if (c.parentId) catParentById[c.id] = c.parentId;
     });
     transactions.forEach((transaction) => {
-        if (transaction.type !== "expense" || transaction.isTransfer === true) return;
+        if (
+    transaction.type !== "expense" ||
+    transaction.isTransfer === true ||
+    transaction.isGamaya === true
+) return;
                 const mainId = transaction.categoryId && (catParentById[transaction.categoryId] || transaction.categoryId);
         const knownName = mainId && catNameById[mainId];
         const legacyName = transaction.category === "Debt Payment" ? t("debts_category_payment") : transaction.category;
@@ -80,7 +84,11 @@ function calculateSubBreakdown(transactions, mainId) {
     getSubCategories(mainId).forEach(function (s) { names[s.id] = s.name; });
     const totals = {};
     transactions.forEach(function (tx) {
-        if (tx.type !== "expense" || tx.isTransfer === true) return;
+        if (
+    tx.type !== "expense" ||
+    tx.isTransfer === true ||
+    tx.isGamaya === true
+) return;
         if (!(tx.categoryId in names)) return;
         totals[tx.categoryId] = (totals[tx.categoryId] || 0) + (Number(tx.amount) || 0);
     });
@@ -97,7 +105,7 @@ function calculateAccountBreakdown(transactions) {
     });
 
     transactions.forEach((transaction) => {
-        if (transaction.isTransfer === true) return;
+        if (transaction.isTransfer === true || transaction.isGamaya === true) return;
         const knownName = transaction.accountId && accNameById[transaction.accountId];
         const name = knownName || transaction.account || t("stats_account_unknown");
         const key = knownName ? "id:" + transaction.accountId : "name:" + name;
@@ -129,7 +137,11 @@ function groupTransactionsForChart(transactions, currentPeriod, getTransactionDa
               : { month: "short", day: "numeric" };
     const formatter = new Intl.DateTimeFormat(locale, formatOptions);
     transactions.forEach((transaction) => {
-        if (transaction.isTransfer === true || !transaction.date) return;
+        if (
+    transaction.isTransfer === true ||
+    transaction.isGamaya === true ||
+    !transaction.date
+) return;
         const date = getTransactionDate(transaction);
         if (!date) return;
 
@@ -176,11 +188,14 @@ function calculateDailyAverage(transactions, currentPeriod) {
     const todayEnd = new Date();
     todayEnd.setHours(23, 59, 59, 999);
     const pastTransactions = transactions.filter((transaction) => {
-        if (!transaction.date) return true;
-        const parts = String(transaction.date).split("-").map(Number);
-        if (parts.length !== 3 || parts.some(Number.isNaN)) return true;
-        return new Date(parts[0], parts[1] - 1, parts[2]) <= todayEnd;
-    });
+    if (transaction.isTransfer === true || transaction.isGamaya === true) return false;
+    if (!transaction.date) return true;
+    
+    const parts = String(transaction.date).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return true;
+    
+    return new Date(parts[0], parts[1] - 1, parts[2]) <= todayEnd;
+});
     const { expense } = calculateSummary(pastTransactions);
 
     const today = new Date();
@@ -196,7 +211,11 @@ function calculateDailyAverage(transactions, currentPeriod) {
         start = new Date(today.getFullYear(), 0, 1);
     } else {
         transactions.forEach((transaction) => {
-            if (transaction.isTransfer === true || !transaction.date) return;
+            if (
+    transaction.isTransfer === true ||
+    transaction.isGamaya === true ||
+    !transaction.date
+) return;
             const parts = String(transaction.date).split("-").map(Number);
             if (parts.length !== 3 || parts.some(Number.isNaN)) return;
             const date = new Date(parts[0], parts[1] - 1, parts[2]);

@@ -97,7 +97,9 @@ let homeRenderedCount = 0;
 const homeVisibleLimit = window.homeVisibleLimit || 20;
 
         sortedEntries.forEach(({ expense, index }) => {
-            if (!(typeFilter && typeFilter.value) && expense.isTransfer) return;
+            // إخفاء سجل الإضافة للتحويل والاكتفاء بسجل الخصم
+if (expense.isTransfer && expense.type === "income") return;
+            // إظهار التحويلات في القائمة الرئيسية
             const accountValue = accountFilter ? accountFilter.value : "";
             if (
                 accountValue &&

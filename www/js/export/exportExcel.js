@@ -15,7 +15,7 @@ function buildTransactionsWorkbook() {
         sheetData.push([
             tx.date || "",
             tx.time || "",
-            getExportTypeLabel(tx.type, tx.isTransfer),
+            getExportTypeLabel(tx.type, tx.isTransfer, tx.isGamaya),
                         getTxCategoryName(tx) || "",
                 getTxAccountName(tx) || "",            tx.description || "",
             Number(tx.amount) || 0,

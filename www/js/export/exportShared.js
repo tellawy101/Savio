@@ -52,17 +52,23 @@ function getExportRows() {
         });
 }
 
-function getExportTypeLabel(type, isTransfer) {
+function getExportTypeLabel(type, isTransfer, isGamaya) {
+    if (isGamaya) {
+        if (type === "income") return "Gamaya Payout";
+        if (type === "expense") return "Gamaya Installment";
+        return "Gamaya";
+    }
+    
     if (isTransfer) {
         if (type === "income") return "Transfer In";
         if (type === "expense") return "Transfer Out";
         return "Transfer";
     }
+    
     if (type === "income") return "Income";
     if (type === "expense") return "Expense";
     return type || "";
 }
-
 function getExportFileStamp() {
     return new Date().toISOString().slice(0, 10);
 }
